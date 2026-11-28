@@ -26,7 +26,8 @@
       zaino: { cristallo: 0, ricarica: 2, ricarica_totale: 0, riavvio: 0, modulo: 0 },
       tappe: {},
       introFatta: false,
-      ricalibraUsata: false
+      ricalibraUsata: false,
+      nodiCompletati: []
     };
   }
 
@@ -86,13 +87,14 @@
     if (v) v.remove();
   }
 
-  function copia(testo) {
+  function copia(testo, conferma) {
+    conferma = conferma || 'Coordinate copiate.';
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(testo).then(function () { avviso('Coordinate copiate.'); }, function () { avviso(testo); });
+      navigator.clipboard.writeText(testo).then(function () { avviso(conferma); }, function () { avviso(testo); });
     } else {
       var t = document.createElement('textarea');
       t.value = testo; document.body.appendChild(t); t.select();
-      try { document.execCommand('copy'); avviso('Coordinate copiate.'); } catch (e) { avviso(testo); }
+      try { document.execCommand('copy'); avviso(conferma); } catch (e) { avviso(testo); }
       t.remove();
     }
   }
@@ -134,7 +136,7 @@
         '<button class="primario" data-azione="nuova">Nuova partita</button>' +
         (haPartita ? '<button class="contorno pixel" style="font-size:11px" data-azione="continua">Continua</button>' : '') +
         '<div class="griglia-2">' +
-          '<button style="min-height:60px" data-azione="presto" data-testo="Il Codice Sintonizzatore arriverà con il Santuario.">Carica codice Sintonizzatore</button>' +
+          '<button style="min-height:60px" data-azione="vai" data-dove="carica">Carica codice Sintonizzatore</button>' +
           '<button style="min-height:60px" data-azione="presto" data-testo="I Duelli di Risonanza arriveranno in un prossimo aggiornamento.">Duelli di Risonanza</button>' +
         '</div>' +
       '</div>' +
@@ -415,15 +417,145 @@
   function schermataSantuario() {
     var nd = nodo();
     if (tappeAperte() < nd.tappe.length) { vai('avamposto'); return ''; }
+    var fatto = (stato.nodiCompletati || []).indexOf(nd.numero) >= 0;
     return '' +
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="etichetta">TAPPA 5</span></div>' +
       '<div class="banner" style="background-image:url(\'' + nd.santuario.sfondo + '\')"><div class="nome-tappa pixel" style="font-size:13px;border-color:var(--magenta)">' + nd.santuario.nome + '</div></div>' +
       '<div class="box riga" style="align-items:flex-start">' +
         '<img src="' + nd.custode.sprite + '" alt="' + nd.custode.nome + '" width="96" height="96">' +
-        '<p>' + nd.custode.nome + ': «Hai trovato le quattro chiavi, Sintonizzatore. Dimostrami che gli Echi si fidano di te.»</p>' +
+        '<p>' + (fatto ? nd.custode.nome + ': «Sei tornato, Sintonizzatore. Vuoi una rivincita? Il Frammento ce l\'hai già.»' : esc(nd.custode.frase)) + '</p>' +
       '</div>' +
-      '<button class="primario" style="background:var(--magenta)" data-azione="presto" data-testo="La battaglia con la Custode arriverà in un prossimo aggiornamento.">Sfida ' + nd.custode.nome + '</button>' +
-      '<p class="tenue">La battaglia con la Custode e le coordinate del contenitore arriveranno in un prossimo aggiornamento dell\'app.</p>';
+      '<div class="box colonna" style="gap:6px"><span class="etichetta">LA SQUADRA DELLA CUSTODE</span><p>' + nd.custode.squadra.length + ' Echi molto forti. La battaglia non permette di fuggire. Prima di entrare controlla la vita della squadra e porta qualche Ricarica.</p></div>' +
+      '<button class="primario" style="background:var(--magenta)" data-azione="custode">' + (fatto ? 'Rivincita con ' : 'Sfida ') + nd.custode.nome + '</button>' +
+      (fatto ? '<button class="contorno" data-azione="vai" data-dove="fine">Rivedi coordinate e codice</button>' : '');
+  }
+
+  function sfidaCustode() {
+    var nd = nodo();
+    var base = N.livelloBase(stato);
+    var fatto = (stato.nodiCompletati || []).indexOf(nd.numero) >= 0;
+    avviaBattaglia({
+      tipo: 'allenatore', custode: true, titolo: nd.custode.nome, sprite: nd.custode.sprite, sfondo: nd.santuario.sfondo,
+      ritorno: 'santuario', frase: nd.custode.frase,
+      premio: fatto ? nd.custode.premioRivincita : nd.custode.premio,
+      nemici: nd.custode.squadra.map(function (x) { return { id: x.id, livello: Math.min(50, base + x.piu) }; })
+    });
+  }
+
+  function completaNodo() {
+    var nd = nodo();
+    stato.nodiCompletati = stato.nodiCompletati || [];
+    var primaVolta = stato.nodiCompletati.indexOf(nd.numero) < 0;
+    if (primaVolta) stato.nodiCompletati.push(nd.numero);
+    stato.frammenti = stato.nodiCompletati.length;
+    stato.ricalibraUsata = false;
+    salva();
+    return primaVolta;
+  }
+
+  // ---------- Fine del Nodo ----------
+
+  function base64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+
+  function decifraFinale() {
+    var nd = nodo();
+    var risposte = nd.tappe.map(function (t) { return infoTappa(t.id).risposta || ''; });
+    var chiave = new TextEncoder().encode(nd.sale + 'finale|' + risposte.join('|'));
+    return crypto.subtle.digest('SHA-256', chiave).then(function (h) {
+      return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']);
+    }).then(function (k) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64(nd.finale.iv) }, k, base64(nd.finale.dati));
+    }).then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+
+  function schermataFine() {
+    var nd = nodo();
+    if ((stato.nodiCompletati || []).indexOf(nd.numero) < 0) { vai('avamposto'); return ''; }
+    var codice = N.generaCodice(stato);
+    setTimeout(function () {
+      decifraFinale().then(function (c) {
+        var el = document.getElementById('coord-finali');
+        if (!el) return;
+        el.textContent = c;
+        var q = c.replace(/\s/g, '');
+        document.getElementById('maps-finali').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+        document.getElementById('maps-finali').style.display = '';
+        document.getElementById('copia-finali').dataset.testo = c;
+        document.getElementById('copia-finali').style.display = '';
+      }, function () {
+        var el = document.getElementById('coord-finali');
+        if (el) el.textContent = 'Non riesco a calcolare le coordinate. Una delle risposte salvate non è corretta.';
+      });
+    }, 0);
+    return '' +
+      '<span class="etichetta centro">NODO ' + nd.numero + ' COMPLETATO</span>' +
+      '<div class="riga" style="justify-content:center;gap:16px">' +
+        '<img src="' + nd.custode.sprite + '" alt="' + nd.custode.nome + '" width="96" height="96">' +
+        '<div class="colonna centro" style="align-items:center;gap:6px"><img src="img/icone/frammento.png" alt="" width="64" height="64"><span class="pixel" style="font-size:10px">Frammento<br>di Chiave</span></div>' +
+      '</div>' +
+      '<p class="centro">' + nd.custode.nome + ': «La Trama ti ha riconosciuto, Sintonizzatore. Porta questo Frammento in un altro Nodo.»</p>' +
+      '<div class="box colonna" style="gap:8px;border:2px solid var(--verde)">' +
+        '<span class="etichetta" style="color:var(--verde)">COORDINATE DEL CONTENITORE' + (nd.prova ? ' DI PROVA' : '') + '</span>' +
+        '<span id="coord-finali" style="font-size:26px;letter-spacing:1px">Calcolo in corso...</span>' +
+        '<a id="maps-finali" class="bottone" style="display:none;background:var(--verde);color:var(--nero);border:0" target="_blank" rel="noopener" href="#">Apri in Google Maps</a>' +
+        '<button id="copia-finali" class="contorno" style="display:none;border-color:var(--verde);color:var(--verde)" data-azione="copia" data-testo="">Copia le coordinate</button>' +
+      '</div>' +
+      boxCodice(codice) +
+      '<button class="link" data-azione="vai" data-dove="avamposto">Torna all\'Avamposto</button>';
+  }
+
+  function boxCodice(codice) {
+    return '<div class="box colonna" style="gap:10px;border:2px solid var(--ciano)">' +
+        '<span class="etichetta" style="color:var(--ciano)">IL TUO CODICE SINTONIZZATORE</span>' +
+        '<div class="qr">' + N.qrSvg(codice) + '</div>' +
+        '<span class="pixel centro" style="font-size:11px;word-break:break-all;line-height:1.8">' + codice + '</span>' +
+        '<p class="tenue" style="font-size:18px">Contiene i 4 Echi in squadra con il loro livello, i Frammenti, i crediti e gli oggetti principali. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
+        '<button class="primario" data-azione="copia-codice" data-testo="' + codice + '">Copia il codice</button>' +
+      '</div>';
+  }
+
+  // ---------- Caricare un codice ----------
+
+  function schermataCarica() {
+    return '' +
+      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="inizio" aria-label="Torna all\'inizio">‹</button><span class="titolo" style="font-size:12px">Carica codice</span></div>' +
+      '<p>Con il Codice Sintonizzatore ritrovi la tua squadra in un nuovo Nodo o su un altro telefono.</p>' +
+      '<div class="colonna"><label for="codice-nodo" class="etichetta">CODICE DEL NODO</label>' +
+      '<input id="codice-nodo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NEO-01-XXXX"></div>' +
+      '<div class="colonna"><label for="codice-sint" class="etichetta">CODICE SINTONIZZATORE</label>' +
+      '<input id="codice-sint" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NE1-XXXXX-XXXXX-..."></div>' +
+      '<span id="msg-carica" class="errore" style="min-height:22px"></span>' +
+      '<button class="primario" data-azione="carica-codice">Carica la squadra</button>' +
+      '<p class="tenue" style="font-size:18px">Il codice non contiene l\'esperienza parziale e gli Echi del deposito. Le tappe del nuovo Nodo vanno sbloccate sul posto.</p>';
+  }
+
+  function caricaCodice(conferma) {
+    var k = trovaNodo(document.getElementById('codice-nodo').value);
+    var msg = document.getElementById('msg-carica');
+    if (!k) { msg.textContent = 'Codice del Nodo non valido. Lo trovi nella pagina della cache.'; return; }
+    var d = N.leggiCodice(document.getElementById('codice-sint').value);
+    if (d.errore) { msg.textContent = d.errore; return; }
+    if (stato && stato.introFatta && !conferma) {
+      finestra('<span class="titolo" style="color:var(--arancio)">Attenzione</span>' +
+        '<p>Caricare il codice sostituisce la partita salvata su questo telefono.</p>' +
+        '<button class="primario" data-azione="carica-conferma">Carica il codice</button>' +
+        '<button class="contorno" data-azione="chiudi">Annulla</button>');
+      return;
+    }
+    stato = nuovoStato(k);
+    stato.squadra = d.squadra;
+    stato.crediti = d.crediti;
+    stato.nodiCompletati = d.nodi;
+    stato.frammenti = d.nodi.length;
+    Object.keys(d.zaino).forEach(function (z) { stato.zaino[z] = d.zaino[z]; });
+    d.squadra.forEach(function (m) {
+      if (stato.visti.indexOf(m.id) < 0) stato.visti.push(m.id);
+      if (stato.catturati.indexOf(m.id) < 0) stato.catturati.push(m.id);
+    });
+    stato.introFatta = true;
+    salva();
+    vai('avamposto');
+    avviso('Squadra caricata. Bentornato, Sintonizzatore.');
   }
 
   // ---------- Squadra ----------
@@ -468,6 +600,8 @@
         '<div class="colonna" style="gap:4px"><span class="tenue" style="font-size:20px">Esperienza ' + m.esp + ' su ' + espMax + '</span>' + barra(m.esp / espMax * 100, 'var(--giallo)') + '</div>' +
       '</div>' +
       '<div class="griglia-2">' + mosse + '</div>' +
+      (selSquadra > 0 ? '<button class="contorno" data-azione="primo">Manda ' + e.nome + ' in campo per primo</button>' : '<p class="tenue" style="font-size:18px">' + e.nome + ' è il primo Eco che va in campo. Tocca un altro Eco per cambiarlo.</p>') +
+      '<button data-azione="codice-riserva">Genera un codice di riserva</button>' +
       (stato.archivio.length ? '<span class="etichetta">DEPOSITO DELL\'ARCHIVIO</span><p class="tenue" style="font-size:18px">' + (stato.squadra.length < 4 ? 'Tocca un Eco per metterlo in squadra.' : 'Tocca un Eco per scambiarlo con ' + e.nome + '.') + '</p><div class="colonna">' +
         stato.archivio.map(function (d, i) {
           return '<button class="riga" style="justify-content:flex-start;gap:10px" data-azione="scambia" data-i="' + i + '"><img src="' + N.sprite(d.id) + '" alt="" width="40" height="40"><span style="flex-grow:1;text-align:left">' + N.eco(d.id).nome + ' · Lv ' + d.livello + '</span><span class="tenue">' + (stato.squadra.length < 4 ? 'Metti in squadra' : 'Scambia') + '</span></button>';
@@ -482,7 +616,7 @@
       var q = stato.zaino[k] || 0;
       return '<div class="box riga" style="opacity:' + (q ? 1 : 0.5) + '"><img src="' + o.icona + '" alt="" width="40" height="40">' +
         '<div class="colonna" style="gap:2px;flex-grow:1"><span style="font-size:22px">' + o.nome + ' ×' + q + '</span><span class="tenue" style="font-size:18px">' + o.testo + '</span></div>' +
-        (o.battaglia && q ? '<button class="contorno" style="flex-shrink:0" data-azione="usa" data-k="' + k + '">Usa</button>' : '') + '</div>';
+        ((o.battaglia || k === 'modulo') && q ? '<button class="contorno" style="flex-shrink:0" data-azione="usa" data-k="' + k + '">Usa</button>' : '') + '</div>';
     }).join('');
     return '' +
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo">Zaino</span><span class="spazio"></span><span style="color:var(--giallo)">' + stato.crediti + ' crediti</span></div>' +
@@ -699,6 +833,14 @@
       finestra('<span class="titolo" style="color:var(--viola)">Simulazione finita</span><p>I tuoi Echi sono esausti nel Simulatore. Nella realtà non hai perso nulla e la squadra è come prima.</p>' + bottoni);
       return;
     }
+    if (b.fine === 'vittoria' && b.custode) {
+      var primaVolta = completaNodo();
+      battaglia = null;
+      finestra('<img src="' + b.sprite + '" alt="" width="96" height="96"><span class="titolo" style="color:var(--verde)">' + (primaVolta ? 'Nodo completato!' : 'Rivincita vinta!') + '</span>' +
+        '<p>' + esc(b.titolo) + ': «' + (primaVolta ? 'Il Frammento di Chiave è tuo. Il Diapason si è ricaricato e Ricalibra è di nuovo disponibile.' : 'Sei ancora più forte di prima. Il Diapason si è ricaricato.') + '»</p>' + righe +
+        '<button class="primario" data-azione="vai" data-dove="fine">' + (primaVolta ? 'Ricevi le coordinate' : 'Rivedi coordinate e codice') + '</button>');
+      return;
+    }
     if (b.fine === 'vittoria' && b.tipo === 'allenatore') {
       infoTappa(b.tappa).allenatore = true;
       salva();
@@ -871,7 +1013,7 @@
     finestra('<img src="' + o.icona + '" alt="" width="48" height="48"><span class="titolo" style="font-size:12px">' + o.nome + '</span><p>Su quale Eco vuoi usarlo?</p>' +
       stato.squadra.map(function (m, i) {
         var max = N.statistiche(m.id, m.livello).vita;
-        var ok = k === 'riavvio' ? m.vita <= 0 : m.vita > 0 && m.vita < max;
+        var ok = k === 'modulo' ? m.livello < 50 : k === 'riavvio' ? m.vita <= 0 : m.vita > 0 && m.vita < max;
         return '<button class="riga" style="align-self:stretch;justify-content:flex-start;gap:10px" data-azione="usa-su" data-k="' + k + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '><img src="' + N.sprite(m.id) + '" alt="" width="36" height="36"><span style="flex-grow:1;text-align:left">' + N.eco(m.id).nome + '</span><span class="tenue">' + m.vita + '/' + max + '</span></button>';
       }).join('') +
       '<button class="contorno" data-azione="chiudi">Annulla</button>');
@@ -884,6 +1026,14 @@
     else if (k === 'ricarica_totale') m.vita = max;
     else if (k === 'riavvio') m.vita = Math.round(max / 2);
     stato.zaino[k]--;
+    if (k === 'modulo') {
+      var log = [];
+      N.daiEsperienza(stato, m, N.espPerLivello(m.livello) - m.esp, log);
+      salva(); mostra();
+      finestra('<img src="' + N.sprite(m.id) + '" alt="" width="96" height="96"><span class="titolo" style="color:var(--verde)">Modulo di potenza</span>' +
+        log.map(function (x) { return '<p class="successo">' + esc(x) + '</p>'; }).join('') + '<button class="primario" data-azione="chiudi">Continua</button>');
+      return;
+    }
     salva(); mostra();
     avviso(N.eco(m.id).nome + ' ora ha ' + m.vita + ' punti vita su ' + max + '.');
   }
@@ -912,6 +1062,7 @@
     var parti = percorso.split('/');
     var dove = parti[0];
 
+    if (dove === 'carica') { app.innerHTML = schermataCarica(); window.scrollTo(0, 0); return; }
     if (dove !== 'inizio' && !stato) { location.replace('#/inizio'); return; }
     if (dove !== 'inizio' && dove !== 'intro' && !stato.introFatta) { location.replace('#/intro'); return; }
 
@@ -928,6 +1079,7 @@
       case 'battaglia': html = schermataBattaglia(); break;
       case 'scansione': html = schermataScansione(parti[1]); break;
       case 'negozio': html = schermataNegozio(); break;
+      case 'fine': html = schermataFine(); break;
       default: html = schermataInizio();
     }
     if (html === '') return;
@@ -985,6 +1137,12 @@
       case 'scambia': scambia(Number(d.i)); break;
       case 'copia': copia(d.testo); break;
       case 'squadra-sel': selSquadra = Number(d.i); mostra(); break;
+      case 'primo': var pr = stato.squadra.splice(selSquadra, 1)[0]; stato.squadra.unshift(pr); selSquadra = 0; salva(); mostra(); avviso(N.eco(pr.id).nome + ' andrà in campo per primo.'); break;
+      case 'codice-riserva': finestra(boxCodice(N.generaCodice(stato)) + '<button class="contorno" data-azione="chiudi">Chiudi</button>'); break;
+      case 'copia-codice': copia(d.testo, 'Codice copiato.'); break;
+      case 'custode': sfidaCustode(); break;
+      case 'carica-codice': caricaCodice(false); break;
+      case 'carica-conferma': chiudiFinestra(); caricaCodice(true); break;
     }
   });
 

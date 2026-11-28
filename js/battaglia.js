@@ -17,13 +17,13 @@
   function intero(min, max) { return Math.floor(caso(min, max + 1)); }
 
   // Livello base del Nodo. Vale 5 più 7 per Frammento.
-  // Se la squadra è molto più forte, la base diventa il livello medio meno 3.
+  // Se la squadra è molto più forte, la base diventa il livello medio meno 5.
   N.livelloBase = function (stato) {
     var base = 5 + 7 * stato.frammenti;
     var sq = stato.squadra;
     if (sq.length) {
       var media = sq.reduce(function (a, m) { return a + m.livello; }, 0) / sq.length;
-      if (media > base + 6) base = Math.round(media - 3);
+      if (media - 5 > base) base = Math.round(media - 5);
     }
     return Math.min(base, 50);
   };
@@ -124,6 +124,8 @@
     }
   }
 
+  N.daiEsperienza = daiEsperienza;
+
   // ---------- Creazione di una battaglia ----------
 
   // opzioni.tipo: 'selvatico', 'allenatore', 'simulatore'
@@ -137,6 +139,8 @@
       ritorno: opzioni.ritorno,
       premio: opzioni.premio || null,
       tappa: opzioni.tappa || null,
+      custode: !!opzioni.custode,
+      fughe: 0,
       nemici: opzioni.nemici,
       indiceNemico: 0,
       squadra: stato.squadra.map(function (m) { return combattente(m.id, m.livello, m.vita, m); }),
@@ -157,7 +161,8 @@
     if (stato.visti.indexOf(b.nemico.id) < 0) stato.visti.push(b.nemico.id);
     if (b.tipo === 'selvatico') b.log = ['Un ' + b.nemico.nome + ' selvatico appare! Cosa farà ' + b.attivo().nome + '?'];
     else if (b.tipo === 'allenatore') b.log = [b.titolo + ' ti sfida! Manda in campo ' + b.nemico.nome + '.'];
-    else b.log = ['Il Simulatore crea un ' + b.nemico.nome + ' di prova. Nessun rischio e niente premi, solo esperienza.'];
+    else b.log = ['Il Simulatore crea un ' + b.nemico.nome + ' di prova. Serve solo a capire come funzionano le lotte. Non dà esperienza né premi e non costa nulla.'];
+    if (opzioni.custode) b.log = [opzioni.frase || (b.titolo + ' ti sfida!'), b.titolo + ' manda in campo ' + b.nemico.nome + '.'];
     return b;
   };
 
@@ -172,12 +177,16 @@
     var base = n.livello * 4;
     if (b.tipo === 'allenatore') base = Math.round(base * 1.5);
     var attivo = b.attivo();
-    daiEsperienza(stato, attivo.membro, base, b.risultato);
-    log.push(attivo.nome + ' guadagna ' + base + ' punti esperienza.');
-    stato.squadra.forEach(function (m) {
-      if (m !== attivo.membro) daiEsperienza(stato, m, Math.round(base / 2), b.risultato);
-    });
-    ricostruisciSquadra(b);
+    if (b.tipo === 'simulatore') {
+      log.push('Nel Simulatore non si guadagna esperienza.');
+    } else {
+      daiEsperienza(stato, attivo.membro, base, b.risultato);
+      log.push(attivo.nome + ' guadagna ' + base + ' punti esperienza.');
+      stato.squadra.forEach(function (m) {
+        if (m !== attivo.membro) daiEsperienza(stato, m, Math.round(base / 2), b.risultato);
+      });
+      ricostruisciSquadra(b);
+    }
     if (b.tipo === 'allenatore' && b.indiceNemico < b.nemici.length - 1) {
       b.indiceNemico++;
       var prossimo = b.nemici[b.indiceNemico];
@@ -219,6 +228,17 @@
     }
   }
 
+  // Probabilità di fuga. Dipende dalla velocità e dal livello dei due Echi.
+  // Ogni tentativo fallito rende il successivo un po' più facile.
+  N.probabilitaFuga = function (b) {
+    if (b.tipo === 'simulatore') return 1;
+    var g = b.attivo(), n = b.nemico;
+    var p = 0.35 + 0.4 * (g.st.velocita / n.st.velocita);
+    p -= Math.max(0, n.livello - g.livello) * 0.08;
+    p += b.fughe * 0.15;
+    return Math.max(0.15, Math.min(0.95, p));
+  };
+
   // ---------- Il turno ----------
 
   // azione: { tipo: 'mossa', chiave } | { tipo: 'cambia', indice } | { tipo: 'oggetto', chiave, indice }
@@ -241,9 +261,14 @@
     var nemicoAgisce = true;
 
     if (azione.tipo === 'fuga') {
-      log.push('Ti allontani senza voltarti.');
-      b.fine = 'fuga';
-      b.log = log; sincronizza(b); return;
+      var esito = Math.random() < N.probabilitaFuga(b);
+      if (esito) {
+        log.push(b.tipo === 'simulatore' ? 'Spegni il Simulatore.' : 'Ti allontani senza voltarti.');
+        b.fine = 'fuga';
+        b.log = log; sincronizza(b); return;
+      }
+      b.fughe++;
+      log.push('Provi a fuggire ma ' + b.nemico.nome + ' ti taglia la strada!');
     }
 
     if (azione.tipo === 'cambia') {
