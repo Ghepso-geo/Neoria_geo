@@ -12,7 +12,15 @@ NEORIA.NODI['01'] = {
   codici: ['NEO01PROVA'],
   sale: 'neoria|01|',
   prova: true,
-  custode: { nome: 'Vera Lumen', sprite: 'img/personaggi/vera.png' },
+  custode: {
+    nome: 'Vera Lumen', sprite: 'img/personaggi/vera.png',
+    frase: 'Vera Lumen: «Hai trovato le quattro chiavi, Sintonizzatore. Ora dimostrami che gli Echi si fidano di te.»',
+    squadra: [{ id: 11, piu: 4 }, { id: 10, piu: 4 }, { id: 12, piu: 5 }],
+    premio: { crediti: 200, oggetto: 'modulo' },
+    premioRivincita: { crediti: 60 }
+  },
+  // Coordinate del contenitore cifrate con le quattro risposte. VERSIONE DI PROVA.
+  finale: { iv: 'lMGz6wT1mhxkffcA', dati: 'HYZQcnirpKqGumaMsSxE1AIWCaAy9EWvWNKhzLhKMyQT7Q==' },
   tappe: [
     {
       id: 'varco',

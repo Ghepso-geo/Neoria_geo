@@ -4,7 +4,7 @@ Neoria è una serie di geocaching con creature digitali chiamate Echi. Il giocat
 
 ## Stato del lavoro
 
-Il primo e il secondo blocco sono pronti e comprendono queste parti.
+I primi tre blocchi sono pronti e comprendono queste parti.
 
 - Schermata iniziale con il codice del Nodo.
 - Introduzione con la lore e la scelta del primo Eco.
@@ -17,12 +17,18 @@ Il primo e il secondo blocco sono pronti e comprendono queste parti.
 - Negozio per comprare oggetti e vendere cianfrusaglie.
 - Ricalibra, che cura tutta la squadra una sola volta per Nodo.
 - Sconfitta con perdita del 25% dei crediti e squadra curata.
+- Fuga dagli Echi selvatici che può fallire, con probabilità legata a velocità e livello.
+- Simulatore senza esperienza, solo per capire come funzionano le lotte.
+- Scelta dell'Eco che va in campo per primo.
+- Santuario con la battaglia contro la Custode e rivincita.
+- Coordinate del contenitore cifrate con le quattro risposte.
+- Codice Sintonizzatore con QR, codice di riserva e caricamento su un altro telefono.
 
-Il Santuario con la Custode, le coordinate cifrate, il Codice Sintonizzatore e i Duelli arriveranno nei prossimi blocchi.
+I Duelli di Risonanza e la lettura del QR con la fotocamera arriveranno nel prossimo blocco.
 
 ## Come provare la versione di prova
 
-Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `arena`.
+Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `arena`. Le coordinate finali di prova sono finte.
 
 ## Struttura dei file
 
@@ -31,6 +37,8 @@ Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattr
 - `js/echi.js` contiene il catalogo degli Echi. Il numero di un Eco non va mai cambiato.
 - `js/nodo01.js` contiene tappe, domande e risposte del Nodo 01. Le risposte sono salvate come impronta e mai in chiaro.
 - `js/battaglia.js` contiene le regole di battaglia, cattura ed esperienza.
+- `js/codice.js` crea e legge il Codice Sintonizzatore.
+- `js/vendor/qrcode.js` disegna i codici QR ed è una libreria libera con licenza MIT.
 - `js/app.js` contiene le schermate e il salvataggio.
 - `fonts/` contiene i caratteri pixel con la loro licenza libera.
 - `img/` contiene i disegni in pixel art.
