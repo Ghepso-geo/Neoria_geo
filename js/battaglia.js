@@ -108,15 +108,18 @@
       var mossePrima = N.mosse(membro.id, membro.livello).filter(function (m) { return m.appresa; }).length;
       membro.livello++;
       var dopo = N.statistiche(membro.id, membro.livello).vita;
-      membro.vita = Math.min(dopo, membro.vita + (dopo - prima));
+      // Un Eco esausto resta esausto anche se sale di livello.
+      if (membro.vita > 0) membro.vita = Math.min(dopo, membro.vita + (dopo - prima));
       log.push(N.eco(membro.id).nome + ' sale al livello ' + membro.livello + '!');
       var nuove = N.mosse(membro.id, membro.livello).filter(function (m) { return m.appresa; });
       if (nuove.length > mossePrima) log.push(N.eco(membro.id).nome + ' impara ' + nuove[nuove.length - 1].dati.nome + '!');
       var e = N.eco(membro.id);
       if (e.evolve && membro.livello >= e.evolve.livello) {
         var vecchio = e.nome;
+        var maxPrima = N.statistiche(membro.id, membro.livello).vita;
         membro.id = e.evolve.in;
-        membro.vita = N.statistiche(membro.id, membro.livello).vita;
+        var maxDopo = N.statistiche(membro.id, membro.livello).vita;
+        if (membro.vita > 0) membro.vita = Math.min(maxDopo, membro.vita + (maxDopo - maxPrima));
         if (stato.visti.indexOf(membro.id) < 0) stato.visti.push(membro.id);
         if (stato.catturati.indexOf(membro.id) < 0) stato.catturati.push(membro.id);
         log.push('Il Nucleo di ' + vecchio + ' si accende di luce. ' + vecchio + ' evolve in ' + N.eco(membro.id).nome + '!');
@@ -183,7 +186,7 @@
       daiEsperienza(stato, attivo.membro, base, b.risultato);
       log.push(attivo.nome + ' guadagna ' + base + ' punti esperienza.');
       stato.squadra.forEach(function (m) {
-        if (m !== attivo.membro) daiEsperienza(stato, m, Math.round(base / 2), b.risultato);
+        if (m !== attivo.membro && m.vita > 0) daiEsperienza(stato, m, Math.round(base / 2), b.risultato);
       });
       ricostruisciSquadra(b);
     }
