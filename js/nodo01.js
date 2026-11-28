@@ -24,9 +24,10 @@ NEORIA.NODI['01'] = {
       hash: 'c2108c134112a78cf7f58b769155791c6d9b0989deca564c1bdf0a656ff1262b',
       evento: 'Ilde Vanta ti aspetta accanto al Varco. «Il Collettivo Statico è già qui. Prendi questi Cristalli di Sintonia, ti serviranno per legarti ai nuovi Echi.»',
       premioSblocco: { cristallo: 5 },
-      selvatici: [7, 8],
-      allenatore: { nome: 'Agente del Collettivo', sprite: 'img/personaggi/agente.png' },
-      ricerca: { oggetto: 'ricarica', quantita: 1, testo: 'Dietro una colonna trovi una Ricarica.' }
+      selvatici: [{ id: 7, peso: 1 }, { id: 8, peso: 1 }],
+      allenatore: { nome: 'Agente del Collettivo', sprite: 'img/personaggi/agente.png', frase: '«Gli Echi vanno spenti. Ordini del Collettivo.»',
+        squadra: [{ id: 8, piu: 0 }], premio: { crediti: 60, oggetto: 'ricarica' } },
+      ricerca: { utili: ['ricarica', 'cristallo'], luogo: 'tra le colonne del Varco' }
     },
     {
       id: 'radura',
@@ -37,9 +38,10 @@ NEORIA.NODI['01'] = {
       domanda: 'Domanda di prova. Scrivi la parola «radura».',
       hash: '0f6958eb6248d71a1a561d712be92661a0f69c21b33f203b48bac0bbf0da60e5',
       evento: "L'erba crepita di elettricità statica. Qualcosa ronza tra le siepi.",
-      selvatici: [7, 8],
-      allenatore: { nome: 'Allenatrice della Radura', sprite: 'img/personaggi/allenatore.png' },
-      ricerca: { oggetto: 'cristallo', quantita: 2, testo: 'Tra le foglie brillano due Cristalli di Sintonia.' }
+      selvatici: [{ id: 7, peso: 3 }, { id: 8, peso: 2 }],
+      allenatore: { nome: 'Allenatrice della Radura', sprite: 'img/personaggi/allenatore.png', frase: '«Ho allenato i miei Echi tra queste siepi. Vediamo i tuoi!»',
+        squadra: [{ id: 7, piu: 1 }, { id: 8, piu: 2 }], premio: { crediti: 80, oggetto: 'cristallo' } },
+      ricerca: { utili: ['cristallo', 'cristallo', 'ricarica'], luogo: 'tra le foglie della Radura' }
     },
     {
       id: 'laboratorio',
@@ -50,9 +52,10 @@ NEORIA.NODI['01'] = {
       domanda: 'Domanda di prova. Scrivi la parola «laboratorio».',
       hash: '2504a9eac9f9f3b30f28a13b3b87b34ba58502903120e8814560ea948ea00acc',
       evento: 'I monitor del vecchio laboratorio si accendono da soli per un istante. Sullo schermo compare il simbolo del Collettivo Statico.',
-      selvatici: [8, 10, 12],
-      allenatore: { nome: 'Agente del Collettivo', sprite: 'img/personaggi/agente.png' },
-      ricerca: { oggetto: 'riavvio', quantita: 1, testo: 'In un cassetto trovi un Riavvio ancora sigillato.' }
+      selvatici: [{ id: 8, peso: 10 }, { id: 10, peso: 9 }, { id: 12, peso: 1 }],
+      allenatore: { nome: 'Agente del Collettivo', sprite: 'img/personaggi/agente.png', frase: '«Questo laboratorio appartiene al Silenzio. Vattene!»',
+        squadra: [{ id: 8, piu: 1 }, { id: 10, piu: 2 }], premio: { crediti: 100, oggetto: 'riavvio' } },
+      ricerca: { utili: ['riavvio', 'ricarica'], luogo: 'tra i cassetti del Laboratorio' }
     },
     {
       id: 'arena',
@@ -63,9 +66,10 @@ NEORIA.NODI['01'] = {
       domanda: 'Domanda di prova. Scrivi la parola «arena».',
       hash: '60e038cf4459cb4bd2cd911eb65bbfec5c6d2bad07283d303e7c60739be7a49a',
       evento: "L'acqua scorre in una spirale perfetta. Due allenatori si stanno già sfidando.",
-      selvatici: [9, 11],
-      allenatore: { nome: "Allenatore dell'Arena", sprite: 'img/personaggi/allenatore.png' },
-      ricerca: { oggetto: 'ricarica_totale', quantita: 1, testo: 'Sotto una panchina trovi una Ricarica totale.' }
+      selvatici: [{ id: 9, peso: 3 }, { id: 11, peso: 2 }],
+      allenatore: { nome: "Allenatore dell'Arena", sprite: 'img/personaggi/allenatore.png', frase: '«L\'acqua scorre e io non mi fermo mai. In guardia!»',
+        squadra: [{ id: 9, piu: 2 }, { id: 11, piu: 3 }], premio: { crediti: 120, oggetto: 'ricarica_totale' } },
+      ricerca: { utili: ['ricarica_totale', 'ricarica'], luogo: "lungo i bordi dell'Arena" }
     }
   ],
   santuario: {

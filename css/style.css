@@ -43,7 +43,7 @@ img { image-rendering: pixelated; image-rendering: crisp-edges; }
 }
 
 .pixel { font-family: 'Press Start 2P', monospace; line-height: 1.5; }
-.etichetta { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--ciano-chiaro); letter-spacing: 1px; }
+.etichetta { line-height: 1.6; font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--ciano-chiaro); letter-spacing: 1px; }
 .titolo { font-family: 'Press Start 2P', monospace; font-size: 14px; line-height: 1.5; }
 .tenue { color: var(--ciano-chiaro); }
 .centro { text-align: center; }
@@ -190,3 +190,34 @@ input[type=text]:focus { outline: none; border-color: var(--ciano); }
 .mossa { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 0 10px; border-radius: 4px; border: 2px solid var(--viola); }
 .mossa.futura { border-style: dashed; border-color: var(--viola-scuro); color: var(--ciano-chiaro); }
 .mossa small { font-size: 16px; color: var(--ciano-chiaro); }
+
+/* Battaglia */
+.arena {
+  position: relative; height: 330px; margin: -24px -18px 0; flex-shrink: 0;
+  background-size: cover; background-position: center; image-rendering: pixelated;
+}
+.box-vita {
+  position: absolute; width: 190px; background: #0d0b1ae6; border: 2px solid var(--viola);
+  border-radius: 4px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.sprite-nemico { position: absolute; right: 28px; width: 120px; height: 120px; }
+.sprite-giocatore { position: absolute; left: 18px; bottom: 14px; width: 150px; height: 150px; transform: scaleX(-1); }
+.colpito { animation: colpo 0.5s steps(2) 1; }
+.sprite-giocatore.colpito { animation-name: colpo-giocatore; }
+@keyframes colpo { 0%, 50% { opacity: 0.2; translate: -6px 0; } 25%, 75% { opacity: 1; translate: 6px 0; } 100% { translate: 0 0; } }
+@keyframes colpo-giocatore { 0%, 50% { opacity: 0.2; translate: 6px 0; } 25%, 75% { opacity: 1; translate: -6px 0; } 100% { translate: 0 0; } }
+.messaggio { background: var(--scuro); border: 2px solid var(--ciano); border-radius: 4px; padding: 10px 12px; font-size: 22px; min-height: 76px; }
+button.mossa { align-items: flex-start; background: var(--scuro); font-size: 23px; gap: 2px; min-height: 60px; }
+button.mossa.futura { background: transparent; opacity: 1; }
+
+/* Scansione */
+.griglia-scansione { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.casella {
+  aspect-ratio: 1; font-family: 'Press Start 2P', monospace; font-size: 18px; color: var(--ciano-chiaro);
+  background: repeating-linear-gradient(45deg, #1f1d3a 0 8px, #24224a 8px 16px); border-color: var(--viola);
+}
+.casella:disabled { opacity: 1; }
+.casella.calda { border-color: var(--arancio); color: var(--arancio); background: #2a1606; }
+.casella.fredda { border-color: var(--viola-scuro); color: var(--viola); background: var(--nero); }
+.casella.trovata { border-color: var(--verde); background: #12301a; color: var(--verde); }
+.casella.rivelata { border-color: var(--giallo); color: var(--giallo); }

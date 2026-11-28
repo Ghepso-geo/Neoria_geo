@@ -1,5 +1,5 @@
-// Neoria · motore di gioco, primo blocco.
-// Schermate: inizio, introduzione, Avamposto, tappe, Santuario, squadra, zaino, Archivio.
+// Neoria · motore di gioco.
+// Schermate: inizio, introduzione, Avamposto, tappe, battaglie, Scansione, Negozio, Santuario, squadra, zaino, Archivio.
 (function () {
   'use strict';
 
@@ -7,13 +7,7 @@
   var CHIAVE_SALVATAGGIO = 'neoria.salvataggio.v1';
   var app = document.getElementById('app');
 
-  var OGGETTI = {
-    cristallo:       { nome: 'Cristallo di Sintonia', icona: 'img/icone/cristallo.png',       testo: 'Tenta la cattura di un Eco selvatico.', prezzo: 20 },
-    ricarica:        { nome: 'Ricarica',              icona: 'img/icone/ricarica.png',        testo: 'Recupera metà dei punti vita di un Eco.', prezzo: 15 },
-    ricarica_totale: { nome: 'Ricarica totale',       icona: 'img/icone/ricarica_totale.png', testo: 'Recupera tutti i punti vita di un Eco.', prezzo: null },
-    riavvio:         { nome: 'Riavvio',               icona: 'img/icone/riavvio.png',         testo: 'Rimette in gioco un Eco esausto con metà dei punti vita.', prezzo: 40 },
-    modulo:          { nome: 'Modulo di potenza',     icona: 'img/icone/modulo.png',          testo: 'Fa salire subito di un livello un Eco.', prezzo: null }
-  };
+  var OGGETTI = N.OGGETTI;
 
   // ---------- Salvataggio ----------
 
@@ -31,7 +25,8 @@
       catturati: [],
       zaino: { cristallo: 0, ricarica: 2, ricarica_totale: 0, riavvio: 0, modulo: 0 },
       tappe: {},
-      introFatta: false
+      introFatta: false,
+      ricalibraUsata: false
     };
   }
 
@@ -273,7 +268,7 @@
         }).join('') +
         '<div class="riga" style="align-items:flex-start;border:2px solid var(--verde);border-radius:6px;padding:10px 12px"><img src="img/icone/frammento.png" alt="" width="28" height="28"><span>Alla fine ricevi il Codice Sintonizzatore. Conservalo per portare la squadra in ogni altro Nodo.</span></div>' +
       '</div>' +
-      '<span class="tenue" style="font-size:19px">Attento alle sconfitte. Ogni sconfitta ti costa il 10% dei crediti e ti riporta all\'Avamposto. Rileggi queste istruzioni quando vuoi dal pulsante Guida dell\'Avamposto.</span>' +
+      '<span class="tenue" style="font-size:19px">Attento alle sconfitte. Ogni sconfitta ti costa il 25% dei crediti e ti riporta all\'Avamposto. Rileggi queste istruzioni quando vuoi dal pulsante Guida dell\'Avamposto.</span>' +
       '<div class="spazio"></div>' +
       '<button class="primario" data-azione="vai" data-dove="avamposto">Vai all\'Avamposto</button>';
   }
@@ -335,17 +330,10 @@
         '<button data-azione="vai" data-dove="squadra">Squadra</button>' +
         '<button data-azione="vai" data-dove="zaino">Zaino</button>' +
         '<button data-azione="vai" data-dove="archivio">Archivio</button>' +
-        '<button data-azione="ricalibra">Ricalibra</button>' +
-        '<button class="oro" data-azione="presto" data-testo="Il Negozio aprirà nel prossimo aggiornamento.">Negozio</button>' +
-        '<button class="contorno" data-azione="presto" data-testo="Il Simulatore arriverà con le battaglie, nel prossimo aggiornamento.">Simulatore</button>' +
+        '<button data-azione="ricalibra"' + (stato.ricalibraUsata ? ' style="opacity:0.5"' : '') + '>Ricalibra</button>' +
+        '<button class="oro" data-azione="vai" data-dove="negozio">Negozio</button>' +
+        '<button class="contorno" data-azione="simulatore">Simulatore</button>' +
       '</div>';
-  }
-
-  function ricalibra() {
-    stato.squadra.forEach(function (m) { m.vita = N.statistiche(m.id, m.livello).vita; });
-    salva();
-    mostra();
-    avviso('La squadra è ricalibrata. Tutti gli Echi hanno i punti vita al massimo.');
   }
 
   // ---------- Tappa ----------
@@ -371,9 +359,9 @@
       corpo = '' +
         '<div class="box"><p>' + esc(t.evento) + '</p></div>' +
         '<div class="colonna" style="gap:10px">' +
-          '<button class="contorno" style="min-height:56px" data-azione="presto" data-testo="Gli incontri con gli Echi selvatici arriveranno nel prossimo aggiornamento.">Esplora · incontra un Eco selvatico</button>' +
-          '<button style="min-height:56px;border-color:var(--rosso)" data-azione="presto" data-testo="Le sfide con gli allenatori arriveranno nel prossimo aggiornamento.">Sfida · ' + esc(t.allenatore.nome) + '</button>' +
-          '<button style="min-height:56px" data-azione="cerca" data-tappa="' + t.id + '"' + (info.cercato ? ' disabled' : '') + '>' + (info.cercato ? 'Cerca · già esplorata' : 'Cerca · trova un oggetto') + '</button>' +
+          '<button class="contorno" style="min-height:56px" data-azione="esplora" data-tappa="' + t.id + '">Esplora · incontra un Eco selvatico</button>' +
+          '<button style="min-height:56px;border-color:var(--rosso)" data-azione="sfida" data-tappa="' + t.id + '"' + (info.allenatore ? ' disabled' : '') + '>' + (info.allenatore ? 'Sfida · ' + esc(t.allenatore.nome) + ' battuto' : 'Sfida · ' + esc(t.allenatore.nome)) + '</button>' +
+          '<button style="min-height:56px" data-azione="cerca" data-tappa="' + t.id + '"' + (info.cercato ? ' disabled' : '') + '>' + (info.cercato ? 'Scansione · già fatta' : 'Scansione · cerca un oggetto') + '</button>' +
         '</div>';
     }
 
@@ -420,22 +408,6 @@
         '<p>' + esc(t.evento) + '</p>' + premio +
         '<button class="primario" data-azione="chiudi">Continua</button>');
     });
-  }
-
-  function cerca(id) {
-    var t = nodo().tappe.find(function (x) { return x.id === id; });
-    var info = infoTappa(id);
-    if (info.cercato) return;
-    info.cercato = true;
-    stato.zaino[t.ricerca.oggetto] = (stato.zaino[t.ricerca.oggetto] || 0) + t.ricerca.quantita;
-    salva();
-    mostra();
-    var o = OGGETTI[t.ricerca.oggetto];
-    finestra(
-      '<img src="' + o.icona + '" alt="" width="64" height="64">' +
-      '<span class="titolo" style="color:var(--verde)">Oggetto trovato!</span>' +
-      '<p>' + esc(t.ricerca.testo) + '</p>' +
-      '<button class="primario" data-azione="chiudi">Metti nello zaino</button>');
   }
 
   // ---------- Santuario ----------
@@ -495,23 +467,27 @@
         '<div class="colonna" style="gap:4px"><span class="tenue" style="font-size:20px">Punti vita ' + m.vita + ' su ' + st.vita + '</span>' + barra(m.vita / st.vita * 100, coloreVita(m.vita / st.vita * 100)) + '</div>' +
         '<div class="colonna" style="gap:4px"><span class="tenue" style="font-size:20px">Esperienza ' + m.esp + ' su ' + espMax + '</span>' + barra(m.esp / espMax * 100, 'var(--giallo)') + '</div>' +
       '</div>' +
-      '<div class="griglia-2">' + mosse + '</div>';
+      '<div class="griglia-2">' + mosse + '</div>' +
+      (stato.archivio.length ? '<span class="etichetta">DEPOSITO DELL\'ARCHIVIO</span><p class="tenue" style="font-size:18px">' + (stato.squadra.length < 4 ? 'Tocca un Eco per metterlo in squadra.' : 'Tocca un Eco per scambiarlo con ' + e.nome + '.') + '</p><div class="colonna">' +
+        stato.archivio.map(function (d, i) {
+          return '<button class="riga" style="justify-content:flex-start;gap:10px" data-azione="scambia" data-i="' + i + '"><img src="' + N.sprite(d.id) + '" alt="" width="40" height="40"><span style="flex-grow:1;text-align:left">' + N.eco(d.id).nome + ' · Lv ' + d.livello + '</span><span class="tenue">' + (stato.squadra.length < 4 ? 'Metti in squadra' : 'Scambia') + '</span></button>';
+        }).join('') + '</div>' : '');
   }
 
   // ---------- Zaino ----------
 
   function schermataZaino() {
-    var voci = Object.keys(OGGETTI).map(function (k) {
+    var voci = Object.keys(OGGETTI).filter(function (k) { return !OGGETTI[k].cianfrusaglia || stato.zaino[k] > 0; }).map(function (k) {
       var o = OGGETTI[k];
       var q = stato.zaino[k] || 0;
       return '<div class="box riga" style="opacity:' + (q ? 1 : 0.5) + '"><img src="' + o.icona + '" alt="" width="40" height="40">' +
-        '<div class="colonna" style="gap:2px;flex-grow:1"><span style="font-size:22px">' + o.nome + '</span><span class="tenue" style="font-size:18px">' + o.testo + '</span></div>' +
-        '<span class="pixel" style="font-size:12px">×' + q + '</span></div>';
+        '<div class="colonna" style="gap:2px;flex-grow:1"><span style="font-size:22px">' + o.nome + ' ×' + q + '</span><span class="tenue" style="font-size:18px">' + o.testo + '</span></div>' +
+        (o.battaglia && q ? '<button class="contorno" style="flex-shrink:0" data-azione="usa" data-k="' + k + '">Usa</button>' : '') + '</div>';
     }).join('');
     return '' +
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo">Zaino</span><span class="spazio"></span><span style="color:var(--giallo)">' + stato.crediti + ' crediti</span></div>' +
       '<div class="colonna" style="gap:10px">' + voci + '</div>' +
-      '<p class="tenue">Gli oggetti si usano durante le battaglie. Il Negozio aprirà nel prossimo aggiornamento.</p>';
+      '<p class="tenue">Le cure si possono usare qui o durante le battaglie. Le cianfrusaglie si vendono al Negozio.</p>';
   }
 
   // ---------- Archivio ----------
@@ -529,6 +505,403 @@
     return '' +
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo">Archivio</span><span class="spazio"></span><span class="tenue">' + stato.catturati.length + ' di ' + N.ECHI.length + '</span></div>' +
       '<div class="archivio">' + voci + '</div>' + inArchivio;
+  }
+
+  // ---------- Battaglia ----------
+
+  var battaglia = null;
+  var pannello = 'mosse';
+  var oggettoScelto = null;
+
+  function viviInSquadra() { return stato.squadra.filter(function (m) { return m.vita > 0; }).length; }
+
+  function curaTutti() { stato.squadra.forEach(function (m) { m.vita = N.statistiche(m.id, m.livello).vita; }); }
+
+  function squadraEsausta(ritorno) {
+    var perdita = Math.floor(stato.crediti * 0.25);
+    finestra(
+      '<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="96" height="96">' +
+      '<span class="titolo" style="color:var(--arancio)">Echi esausti</span>' +
+      '<p>Ilde: «Tutti i tuoi Echi sono esausti e non possono combattere. Posso curare la vita di tutti gli Echi della squadra. Ti costerà il 25% dei crediti, come dopo una sconfitta.»</p>' +
+      '<p style="color:var(--giallo)">Perderai ' + perdita + ' crediti.</p>' +
+      '<button class="primario" data-azione="cura-a-pagamento">Cura la squadra</button>' +
+      '<button class="contorno" data-azione="chiudi">Non ora</button>');
+  }
+
+  function pesca(lista) {
+    var tot = lista.reduce(function (a, x) { return a + x.peso; }, 0);
+    var r = Math.random() * tot;
+    for (var i = 0; i < lista.length; i++) { r -= lista[i].peso; if (r < 0) return lista[i]; }
+    return lista[lista.length - 1];
+  }
+
+  function avviaBattaglia(opz) {
+    if (!viviInSquadra()) { squadraEsausta(); return; }
+    battaglia = N.nuovaBattaglia(stato, opz);
+    pannello = 'mosse';
+    oggettoScelto = null;
+    salva();
+    vai('battaglia');
+  }
+
+  function esplora(id) {
+    var t = trovaTappa(id);
+    var base = N.livelloBase(stato);
+    var scelto = pesca(t.selvatici);
+    var livello = Math.max(2, base - 2 + Math.floor(Math.random() * 4));
+    avviaBattaglia({ tipo: 'selvatico', sfondo: t.sfondo, ritorno: 'tappa/' + id, tappa: id, nemici: [{ id: scelto.id, livello: livello }] });
+  }
+
+  function sfida(id) {
+    var t = trovaTappa(id);
+    if (infoTappa(id).allenatore) return;
+    var base = N.livelloBase(stato);
+    var a = t.allenatore;
+    avviaBattaglia({
+      tipo: 'allenatore', titolo: a.nome, sprite: a.sprite, sfondo: t.sfondo, ritorno: 'tappa/' + id, tappa: id,
+      premio: a.premio, frase: a.frase,
+      nemici: a.squadra.map(function (x) { return { id: x.id, livello: base + x.piu }; })
+    });
+  }
+
+  function simulatore() {
+    var media = Math.round(stato.squadra.reduce(function (s, m) { return s + m.livello; }, 0) / stato.squadra.length);
+    var ids = [7, 8, 9, 10, 11];
+    var id = ids[Math.floor(Math.random() * ids.length)];
+    battaglia = null;
+    if (!viviInSquadra()) { squadraEsausta(); return; }
+    var vite = stato.squadra.map(function (m) { return m.vita; });
+    avviaBattaglia({ tipo: 'simulatore', sfondo: 'img/sfondi/larena_del_flusso.png', ritorno: 'avamposto', nemici: [{ id: id, livello: Math.max(2, media - 1) }] });
+    if (battaglia) battaglia.viteIniziali = vite;
+  }
+
+  function trovaTappa(id) { return nodo().tappe.find(function (x) { return x.id === id; }); }
+
+  function boxVita(c, colore, numeri) {
+    var p = Math.round(c.vita / c.max * 100);
+    var el = N.ELEMENTI[c.elemento];
+    return '<span class="riga" style="justify-content:space-between;font-size:22px"><span>' + c.nome + '</span><span>Lv ' + c.livello + '</span></span>' +
+      '<span class="riga" style="gap:6px">' + (el.icona ? '<img src="' + el.icona + '" alt="' + c.elemento + '" width="16" height="16">' : '') + '<span style="flex-grow:1">' + barra(p, coloreVita(p)) + '</span></span>' +
+      (numeri ? '<span class="tenue" style="font-size:18px;text-align:right">' + c.vita + ' / ' + c.max + ' PV</span>' : '');
+  }
+
+  function schermataBattaglia() {
+    var b = battaglia;
+    if (!b) { vai('avamposto'); return ''; }
+    var g = b.attivo(), n = b.nemico;
+    var bordo = b.tipo === 'allenatore' ? 'var(--rosso)' : b.tipo === 'simulatore' ? 'var(--viola)' : 'var(--ciano)';
+
+    var testaAllenatore = b.tipo === 'allenatore' ?
+      '<div class="riga" style="position:absolute;top:10px;left:10px;right:10px;gap:10px;background:#0d0b1ae6;border:2px solid var(--rosso);border-radius:4px;padding:4px 8px">' +
+        '<img src="' + b.sprite + '" alt="" width="36" height="36"><span style="flex-grow:1;font-size:20px">' + esc(b.titolo) + '</span>' +
+        b.nemici.map(function (x, i) { return '<span style="width:10px;height:10px;border-radius:5px;background:' + (i < b.indiceNemico || (i === b.indiceNemico && n.vita <= 0) ? 'var(--viola-scuro)' : 'var(--rosso)') + '"></span>'; }).join('') +
+      '</div>' : '';
+    var topNemico = b.tipo === 'allenatore' ? 66 : 12;
+
+    var arena = '' +
+      '<div class="arena" style="background-image:url(\'' + b.sfondo + '\')">' + testaAllenatore +
+        '<div class="box-vita" style="top:' + topNemico + 'px;left:10px;border-color:var(--viola)">' + boxVita(n, null, false) + '</div>' +
+        (b.fine === 'cattura' || b.fine === 'fuggito' ? '' : '<img class="sprite-nemico' + (b.colpito.nemico ? ' colpito' : '') + '" style="top:' + (topNemico + 60) + 'px" src="' + N.sprite(n.id) + '" alt="' + n.nome + '">') +
+        '<img class="sprite-giocatore' + (b.colpito.giocatore ? ' colpito' : '') + '" src="' + N.sprite(g.id) + '" alt="' + g.nome + '">' +
+        '<div class="box-vita" style="bottom:12px;right:10px;border-color:var(--ciano)">' + boxVita(g, null, true) + '</div>' +
+      '</div>';
+
+    var messaggio = '<div class="messaggio" style="border-color:' + bordo + '">' + b.log.map(esc).join('<br>') + '</div>';
+
+    var comandi = '';
+    if (!b.fine) {
+      var forzato = b.cambioObbligato;
+      if (forzato || pannello === 'cambia') {
+        comandi = '<span class="etichetta">' + (forzato ? 'SCEGLI CHI MANDARE IN CAMPO' : 'CAMBIA ECO') + '</span><div class="colonna">' +
+          b.squadra.map(function (c, i) {
+            var p = Math.round(c.vita / c.max * 100);
+            var no = c.vita <= 0 || i === b.indiceAttivo;
+            return '<button class="riga" style="justify-content:flex-start;gap:10px;min-height:56px" data-azione="b-cambia" data-i="' + i + '"' + (no ? ' disabled' : '') + '>' +
+              '<img src="' + N.sprite(c.id) + '" alt="" width="40" height="40"><span class="colonna" style="flex-grow:1;gap:4px;text-align:left"><span>' + c.nome + ' · Lv ' + c.livello + (i === b.indiceAttivo ? ' · in campo' : '') + '</span>' + barra(p, coloreVita(p)) + '</span><span class="tenue" style="font-size:18px">' + c.vita + '/' + c.max + '</span></button>';
+          }).join('') + '</div>' +
+          (forzato ? '' : '<button class="link" data-azione="b-pannello" data-p="mosse">Annulla</button>');
+      } else if (pannello === 'zaino') {
+        if (!oggettoScelto) {
+          var usabili = Object.keys(OGGETTI).filter(function (k) { return OGGETTI[k].battaglia && stato.zaino[k] > 0; });
+          comandi = '<span class="etichetta">ZAINO</span><div class="colonna">' +
+            (usabili.length ? usabili.map(function (k) {
+              return '<button class="riga" style="justify-content:flex-start;gap:10px" data-azione="b-oggetto" data-k="' + k + '"><img src="' + OGGETTI[k].icona + '" alt="" width="28" height="28"><span style="flex-grow:1;text-align:left">' + OGGETTI[k].nome + '</span><span class="pixel" style="font-size:11px">×' + stato.zaino[k] + '</span></button>';
+            }).join('') : '<p class="tenue">Non hai oggetti da usare in battaglia.</p>') +
+            '</div><button class="link" data-azione="b-pannello" data-p="mosse">Annulla</button>';
+        } else {
+          comandi = '<span class="etichetta">SU QUALE ECO USI ' + OGGETTI[oggettoScelto].nome.toUpperCase() + '?</span><div class="colonna">' +
+            b.squadra.map(function (c, i) {
+              var ok = oggettoScelto === 'riavvio' ? c.vita <= 0 : c.vita > 0 && c.vita < c.max;
+              return '<button class="riga" style="justify-content:flex-start;gap:10px" data-azione="b-usa" data-i="' + i + '"' + (ok ? '' : ' disabled') + '><img src="' + N.sprite(c.id) + '" alt="" width="36" height="36"><span style="flex-grow:1;text-align:left">' + c.nome + '</span><span class="tenue">' + c.vita + '/' + c.max + '</span></button>';
+            }).join('') + '</div><button class="link" data-azione="b-pannello" data-p="zaino">Indietro</button>';
+        }
+      } else {
+        var mosse = N.mosse(g.id, g.livello).map(function (mv) {
+          if (!mv.appresa) return '<button class="mossa futura" disabled><span>' + mv.dati.nome + '</span><small>al livello ' + mv.livello + '</small></button>';
+          var supporto = mv.dati.elemento === 'Supporto';
+          var usata = supporto && g.usate[mv.chiave];
+          var col = N.ELEMENTI[mv.dati.elemento] ? N.ELEMENTI[mv.dati.elemento].colore : supporto ? 'var(--viola)' : 'var(--ciano-chiaro)';
+          return '<button class="mossa" style="border-color:' + col + '" data-azione="b-mossa" data-k="' + mv.chiave + '"' + (usata ? ' disabled' : '') + '><span>' + mv.dati.nome + '</span><small>' + (supporto ? (usata ? 'già usata' : 'Supporto · una volta') : mv.dati.elemento + ' · ' + mv.dati.potenza) + '</small></button>';
+        }).join('');
+        var selv = b.tipo === 'selvatico';
+        comandi = '<div class="griglia-2">' + mosse + '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(' + (selv ? 4 : b.tipo === 'simulatore' ? 3 : 2) + ',minmax(0,1fr));gap:8px">' +
+            '<button data-azione="b-pannello" data-p="cambia">Cambia</button>' +
+            '<button data-azione="b-pannello" data-p="zaino">Zaino</button>' +
+            (selv ? '<button class="contorno riga" style="gap:2px" data-azione="b-cristallo"' + (stato.zaino.cristallo > 0 ? '' : ' disabled') + '><img src="img/icone/cristallo.png" alt="Cristallo" width="20" height="20">×' + (stato.zaino.cristallo || 0) + '</button>' : '') +
+            (b.tipo !== 'allenatore' ? '<button data-azione="b-fuga">' + (selv ? 'Fuggi' : 'Esci') + '</button>' : '') +
+          '</div>' +
+          (b.tipo === 'allenatore' ? '<p class="tenue" style="font-size:18px">Contro un allenatore non puoi catturare Echi né fuggire.</p>' : '') +
+          (selv && b.tentativi ? '<p class="tenue" style="font-size:18px">Tentativi di cattura ' + b.tentativi + ' di 3.</p>' : '');
+      }
+    }
+
+    return arena + messaggio + comandi;
+  }
+
+  function azioneBattaglia(azione) {
+    N.turno(stato, battaglia, azione);
+    pannello = 'mosse';
+    oggettoScelto = null;
+    salva();
+    mostra();
+    if (battaglia.fine) setTimeout(fineBattaglia, 650);
+  }
+
+  function fineBattaglia() {
+    var b = battaglia;
+    if (!b || b.chiusa) return;
+    b.chiusa = true;
+    var righe = b.risultato.map(function (r) { return '<p class="successo">' + esc(r) + '</p>'; }).join('');
+    var ritorno = b.ritorno;
+    var bottoni = '<button class="primario" data-azione="b-esci">' + (ritorno === 'avamposto' ? 'Torna all\'Avamposto' : 'Torna alla tappa') + '</button>';
+    var esploraAncora = b.tipo === 'selvatico' ? '<button class="contorno" data-azione="b-ancora">Esplora ancora</button>' : '';
+
+    if (b.tipo === 'simulatore' && b.viteIniziali) {
+      stato.squadra.forEach(function (m, i) { if (b.viteIniziali[i] != null) m.vita = Math.min(b.viteIniziali[i], N.statistiche(m.id, m.livello).vita); });
+    }
+
+    if (b.fine === 'sconfitta') {
+      var perdita = Math.floor(stato.crediti * 0.25);
+      stato.crediti -= perdita;
+      curaTutti();
+      salva();
+      battaglia = null;
+      finestra(
+        '<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="96" height="96">' +
+        '<span class="titolo" style="color:var(--arancio)">Sconfitta</span>' +
+        '<p>Ilde: «Ti ho riportato all\'Avamposto. Ho curato la vita di tutti gli Echi della squadra. Il viaggio di ritorno ti è costato ' + perdita + ' crediti.»</p>' +
+        '<button class="primario" data-azione="vai" data-dove="avamposto">Torna all\'Avamposto</button>');
+      return;
+    }
+    if (b.fine === 'fine-simulazione') {
+      salva();
+      finestra('<span class="titolo" style="color:var(--viola)">Simulazione finita</span><p>I tuoi Echi sono esausti nel Simulatore. Nella realtà non hai perso nulla e la squadra è come prima.</p>' + bottoni);
+      return;
+    }
+    if (b.fine === 'vittoria' && b.tipo === 'allenatore') {
+      infoTappa(b.tappa).allenatore = true;
+      salva();
+      finestra('<img src="' + b.sprite + '" alt="" width="96" height="96"><span class="titolo" style="color:var(--verde)">Vittoria!</span><p>' + esc(b.titolo) + ' si arrende. «Sei più forte di quanto pensassi.»</p>' + righe + bottoni);
+      return;
+    }
+    if (b.fine === 'vittoria') {
+      salva();
+      finestra('<img src="' + N.sprite(b.attivo().id) + '" alt="" width="96" height="96"><span class="titolo" style="color:var(--verde)">Vittoria!</span>' + righe + esploraAncora + bottoni);
+      return;
+    }
+    if (b.fine === 'cattura') {
+      salva();
+      finestra('<img src="' + N.sprite(b.nemico.id) + '" alt="" width="104" height="104"><span class="titolo" style="color:var(--verde)">Eco catturato!</span>' + righe + esploraAncora + bottoni);
+      return;
+    }
+    salva();
+    var testo = b.fine === 'fuggito' ? b.nemico.nome + ' è fuggito.' : 'Sei uscito dalla battaglia.';
+    finestra('<span class="titolo">Fine dell\'incontro</span><p>' + esc(testo) + '</p>' + esploraAncora + bottoni);
+  }
+
+  // ---------- Ricalibra ----------
+
+  function chiediRicalibra() {
+    if (stato.ricalibraUsata) {
+      finestra('<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="96" height="96"><span class="titolo">Ricalibra già usata</span>' +
+        '<p>Ilde: «Il Diapason ha bisogno di energia. Potrai ricalibrarlo di nuovo dopo aver battuto la Custode del Nodo. Fino ad allora usa le Ricariche.»</p>' +
+        '<button class="primario" data-azione="chiudi">Ho capito</button>');
+      return;
+    }
+    finestra('<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="96" height="96"><span class="titolo" style="color:var(--ciano)">Ricalibra</span>' +
+      '<p>Ilde: «Ricalibra cura tutti i punti vita di tutti gli Echi della tua squadra, anche quelli esausti. Posso farlo una sola volta in questo Nodo. Tornerà disponibile solo dopo che avrai battuto la Custode. Sei sicuro di volerla usare adesso?»</p>' +
+      '<button class="primario" data-azione="ricalibra-si">Sì, cura tutta la squadra</button>' +
+      '<button class="contorno" data-azione="chiudi">No, la tengo per dopo</button>');
+  }
+
+  function ricalibra() {
+    curaTutti();
+    stato.ricalibraUsata = true;
+    salva();
+    mostra();
+    avviso('Ricalibra completata. Tutti gli Echi hanno la vita al massimo.');
+  }
+
+  // ---------- Scansione del Diapason ----------
+
+  var scansione = null;
+
+  function apriScansione(id) {
+    var info = infoTappa(id);
+    if (info.cercato) return;
+    scansione = { tappa: id, tentativi: 2, provate: [], obiettivo: Math.floor(Math.random() * 9), esito: null, messaggio: 'Il Diapason capta un segnale debole. Tocca la casella dove pensi sia nascosto qualcosa. Hai due tentativi.' };
+    vai('scansione/' + id);
+  }
+
+  function vicino(a, b) {
+    return Math.abs(a % 3 - b % 3) <= 1 && Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) <= 1;
+  }
+
+  function tentaScansione(i) {
+    var s = scansione;
+    if (!s || s.esito || s.provate.indexOf(i) >= 0) return;
+    var info = infoTappa(s.tappa);
+    info.cercato = true;
+    s.provate.push(i);
+    if (i === s.obiettivo) {
+      var r = Math.random();
+      var t = trovaTappa(s.tappa);
+      if (r < 0.55) {
+        var k = t.ricerca.utili[Math.floor(Math.random() * t.ricerca.utili.length)];
+        s.esito = { tipo: 'utile', chiave: k };
+        stato.zaino[k] = (stato.zaino[k] || 0) + 1;
+        s.messaggio = 'Trovato! Nascosto ' + t.ricerca.luogo + ' c\'era un ' + OGGETTI[k].nome + '.';
+      } else if (r < 0.85) {
+        var junk = ['scarpone', 'floppy', 'tazza', 'telecomando'];
+        var j = junk[Math.floor(Math.random() * junk.length)];
+        s.esito = { tipo: 'cianfrusaglia', chiave: j };
+        stato.zaino[j] = (stato.zaino[j] || 0) + 1;
+        s.messaggio = 'Trovato qualcosa... ' + OGGETTI[j].nome + '. ' + OGGETTI[j].testo + ' Il Negozio potrebbe comprarlo.';
+      } else {
+        s.esito = { tipo: 'niente' };
+        s.messaggio = 'Il segnale era giusto ma qui ci sono solo foglie e un po\' di elettricità statica.';
+      }
+    } else {
+      s.tentativi--;
+      if (s.tentativi > 0) {
+        s.messaggio = vicino(i, s.obiettivo) ? 'Il Diapason vibra forte. Il segnale è vicino a questa casella.' : 'Il Diapason vibra appena. Il segnale è lontano da questa casella.';
+      } else {
+        s.esito = { tipo: 'mancato' };
+        s.messaggio = 'Il segnale si spegne. L\'oggetto era nella casella illuminata.';
+      }
+    }
+    salva();
+    mostra();
+  }
+
+  function schermataScansione(id) {
+    var s = scansione;
+    if (!s || s.tappa !== id) { vai('tappa/' + id); return ''; }
+    var t = trovaTappa(id);
+    var celle = '';
+    for (var i = 0; i < 9; i++) {
+      var provata = s.provate.indexOf(i) >= 0;
+      var contenuto = '?', classe = 'casella';
+      if (provata && i === s.obiettivo) {
+        classe += ' trovata';
+        contenuto = s.esito.chiave ? '<img src="' + OGGETTI[s.esito.chiave].icona + '" alt="" width="40" height="40">' : '·';
+      } else if (provata) {
+        classe += vicino(i, s.obiettivo) ? ' calda' : ' fredda';
+        contenuto = '×';
+      } else if (s.esito && s.esito.tipo === 'mancato' && i === s.obiettivo) {
+        classe += ' rivelata';
+        contenuto = '!';
+      }
+      celle += '<button class="' + classe + '" data-azione="scansiona" data-i="' + i + '"' + (s.esito || provata ? ' disabled' : '') + '>' + contenuto + '</button>';
+    }
+    return '' +
+      '<div class="riga"><span class="etichetta">SCANSIONE DEL DIAPASON · ' + esc(t.nome).toUpperCase() + '</span></div>' +
+      '<div class="box"><p>' + esc(s.messaggio) + '</p></div>' +
+      '<div class="griglia-scansione">' + celle + '</div>' +
+      '<p class="tenue centro">' + (s.esito ? 'La Scansione di questa tappa è conclusa.' : 'Tentativi rimasti ' + s.tentativi + ' di 2') + '</p>' +
+      '<div class="spazio"></div>' +
+      (s.esito ? '<button class="primario" data-azione="vai" data-dove="tappa/' + id + '">Torna alla tappa</button>' :
+        '<p class="tenue centro" style="font-size:18px">La Scansione si fa una sola volta per tappa. Se esci dopo il primo tentativo la perdi.</p>');
+  }
+
+  // ---------- Negozio ----------
+
+  function schermataNegozio() {
+    var compra = Object.keys(OGGETTI).filter(function (k) { return OGGETTI[k].prezzo; }).map(function (k) {
+      var o = OGGETTI[k];
+      return '<div class="box riga"><img src="' + o.icona + '" alt="" width="40" height="40">' +
+        '<div class="colonna" style="gap:2px;flex-grow:1"><span style="font-size:22px">' + o.nome + '</span><span class="tenue" style="font-size:17px">' + o.testo + ' Ne hai ' + (stato.zaino[k] || 0) + '.</span></div>' +
+        '<button class="oro" style="flex-shrink:0" data-azione="compra" data-k="' + k + '"' + (stato.crediti >= o.prezzo ? '' : ' disabled') + '>' + o.prezzo + ' cr</button></div>';
+    }).join('');
+    var vendibili = Object.keys(OGGETTI).filter(function (k) { return OGGETTI[k].cianfrusaglia && stato.zaino[k] > 0; });
+    var vendi = vendibili.length ? vendibili.map(function (k) {
+      var o = OGGETTI[k];
+      return '<div class="box riga"><img src="' + o.icona + '" alt="" width="40" height="40">' +
+        '<div class="colonna" style="gap:2px;flex-grow:1"><span style="font-size:22px">' + o.nome + ' ×' + stato.zaino[k] + '</span><span class="tenue" style="font-size:17px">' + o.testo + '</span></div>' +
+        '<button style="flex-shrink:0" data-azione="vendi" data-k="' + k + '">+' + o.vendita + ' cr</button></div>';
+    }).join('') : '<p class="tenue">Non hai cianfrusaglie da vendere. Le trovi con la Scansione nelle tappe.</p>';
+    return '' +
+      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo">Negozio</span><span class="spazio"></span><span style="color:var(--giallo)">' + stato.crediti + ' crediti</span></div>' +
+      '<span class="etichetta">COMPRA</span><div class="colonna" style="gap:10px">' + compra + '</div>' +
+      '<span class="etichetta">VENDI CIANFRUSAGLIE</span><div class="colonna" style="gap:10px">' + vendi + '</div>';
+  }
+
+  function compra(k) {
+    var o = OGGETTI[k];
+    if (stato.crediti < o.prezzo) return;
+    stato.crediti -= o.prezzo;
+    stato.zaino[k] = (stato.zaino[k] || 0) + 1;
+    salva(); mostra();
+    avviso('Hai comprato ' + o.nome + '.');
+  }
+
+  function vendi(k) {
+    var o = OGGETTI[k];
+    if (!(stato.zaino[k] > 0)) return;
+    stato.zaino[k]--;
+    stato.crediti += o.vendita;
+    salva(); mostra();
+    avviso('Hai venduto ' + o.nome + ' per ' + o.vendita + ' crediti.');
+  }
+
+  // Uso degli oggetti fuori dalla battaglia.
+  function scegliBersaglio(k) {
+    var o = OGGETTI[k];
+    finestra('<img src="' + o.icona + '" alt="" width="48" height="48"><span class="titolo" style="font-size:12px">' + o.nome + '</span><p>Su quale Eco vuoi usarlo?</p>' +
+      stato.squadra.map(function (m, i) {
+        var max = N.statistiche(m.id, m.livello).vita;
+        var ok = k === 'riavvio' ? m.vita <= 0 : m.vita > 0 && m.vita < max;
+        return '<button class="riga" style="align-self:stretch;justify-content:flex-start;gap:10px" data-azione="usa-su" data-k="' + k + '" data-i="' + i + '"' + (ok ? '' : ' disabled') + '><img src="' + N.sprite(m.id) + '" alt="" width="36" height="36"><span style="flex-grow:1;text-align:left">' + N.eco(m.id).nome + '</span><span class="tenue">' + m.vita + '/' + max + '</span></button>';
+      }).join('') +
+      '<button class="contorno" data-azione="chiudi">Annulla</button>');
+  }
+
+  function usaSu(k, i) {
+    var m = stato.squadra[i];
+    var max = N.statistiche(m.id, m.livello).vita;
+    if (k === 'ricarica') m.vita = Math.min(max, m.vita + Math.round(max / 2));
+    else if (k === 'ricarica_totale') m.vita = max;
+    else if (k === 'riavvio') m.vita = Math.round(max / 2);
+    stato.zaino[k]--;
+    salva(); mostra();
+    avviso(N.eco(m.id).nome + ' ora ha ' + m.vita + ' punti vita su ' + max + '.');
+  }
+
+  function scambia(i) {
+    var dep = stato.archivio[i];
+    if (!dep) return;
+    if (stato.squadra.length < 4) {
+      stato.squadra.push(dep);
+      stato.archivio.splice(i, 1);
+      avviso(N.eco(dep.id).nome + ' entra in squadra.');
+    } else {
+      var esce = stato.squadra[selSquadra];
+      stato.squadra[selSquadra] = dep;
+      stato.archivio[i] = esce;
+      avviso(N.eco(dep.id).nome + ' entra in squadra. ' + N.eco(esce.id).nome + ' va nel deposito.');
+    }
+    salva(); mostra();
   }
 
   // ---------- Navigazione ----------
@@ -552,6 +925,9 @@
       case 'squadra': html = schermataSquadra(); break;
       case 'zaino': html = schermataZaino(); break;
       case 'archivio': html = schermataArchivio(); break;
+      case 'battaglia': html = schermataBattaglia(); break;
+      case 'scansione': html = schermataScansione(parti[1]); break;
+      case 'negozio': html = schermataNegozio(); break;
       default: html = schermataInizio();
     }
     if (html === '') return;
@@ -583,10 +959,30 @@
         [1, 2, 3].forEach(function (id) { if (stato.visti.indexOf(id) < 0) stato.visti.push(id); });
         salva();
         passoIntro = 5; mostra(); break;
-      case 'ricalibra': ricalibra(); break;
+      case 'ricalibra': chiediRicalibra(); break;
       case 'santuario-chiuso': avviso('Il Santuario si apre quando hai sbloccato tutte e quattro le tappe.'); break;
       case 'sblocca': sblocca(d.tappa); break;
-      case 'cerca': cerca(d.tappa); break;
+      case 'cerca': apriScansione(d.tappa); break;
+      case 'scansiona': tentaScansione(Number(d.i)); break;
+      case 'esplora': esplora(d.tappa); break;
+      case 'sfida': sfida(d.tappa); break;
+      case 'simulatore': simulatore(); break;
+      case 'ricalibra-si': ricalibra(); break;
+      case 'cura-a-pagamento': stato.crediti -= Math.floor(stato.crediti * 0.25); curaTutti(); salva(); mostra(); avviso('Ilde ha curato tutta la squadra.'); break;
+      case 'b-mossa': azioneBattaglia({ tipo: 'mossa', chiave: d.k }); break;
+      case 'b-cambia': azioneBattaglia({ tipo: 'cambia', indice: Number(d.i) }); break;
+      case 'b-cristallo': azioneBattaglia({ tipo: 'cristallo' }); break;
+      case 'b-fuga': azioneBattaglia({ tipo: 'fuga' }); break;
+      case 'b-pannello': pannello = d.p; oggettoScelto = null; mostra(); break;
+      case 'b-oggetto': oggettoScelto = d.k; mostra(); break;
+      case 'b-usa': azioneBattaglia({ tipo: 'oggetto', chiave: oggettoScelto, indice: Number(d.i) }); break;
+      case 'b-esci': var rit = battaglia ? battaglia.ritorno : 'avamposto'; battaglia = null; vai(rit); break;
+      case 'b-ancora': var tp = battaglia.tappa; battaglia = null; esplora(tp); break;
+      case 'compra': compra(d.k); break;
+      case 'vendi': vendi(d.k); break;
+      case 'usa': scegliBersaglio(d.k); break;
+      case 'usa-su': usaSu(d.k, Number(d.i)); break;
+      case 'scambia': scambia(Number(d.i)); break;
       case 'copia': copia(d.testo); break;
       case 'squadra-sel': selSquadra = Number(d.i); mostra(); break;
     }
