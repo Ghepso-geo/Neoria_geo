@@ -131,8 +131,9 @@
 
   // ---------- Creazione di una battaglia ----------
 
-  // opzioni.tipo: 'selvatico', 'allenatore', 'simulatore'
+  // opzioni.tipo: 'selvatico', 'allenatore', 'simulatore', 'duello'
   // opzioni.nemici: [{ id, livello }]
+  // opzioni.squadra: squadra del giocatore da usare al posto di stato.squadra (copia usata nei duelli)
   N.nuovaBattaglia = function (stato, opzioni) {
     var b = {
       tipo: opzioni.tipo,
@@ -146,7 +147,7 @@
       fughe: 0,
       nemici: opzioni.nemici,
       indiceNemico: 0,
-      squadra: stato.squadra.map(function (m) { return combattente(m.id, m.livello, m.vita, m); }),
+      squadra: (opzioni.squadra || stato.squadra).map(function (m) { return combattente(m.id, m.livello, m.vita, m); }),
       indiceAttivo: 0,
       tentativi: 0,
       turno: 0,
@@ -164,6 +165,7 @@
     if (stato.visti.indexOf(b.nemico.id) < 0) stato.visti.push(b.nemico.id);
     if (b.tipo === 'selvatico') b.log = ['Un ' + b.nemico.nome + ' selvatico appare! Cosa farà ' + b.attivo().nome + '?'];
     else if (b.tipo === 'allenatore') b.log = [b.titolo + ' ti sfida! Manda in campo ' + b.nemico.nome + '.'];
+    else if (b.tipo === 'duello') b.log = [b.titolo + ' accetta il Duello di Risonanza e manda in campo ' + b.nemico.nome + '.'];
     else b.log = ['Il Simulatore crea un ' + b.nemico.nome + ' di prova. Serve solo a capire come funzionano le lotte. Non dà esperienza né premi e non costa nulla.'];
     if (opzioni.custode) b.log = [opzioni.frase || (b.titolo + ' ti sfida!'), b.titolo + ' manda in campo ' + b.nemico.nome + '.'];
     return b;
@@ -182,6 +184,8 @@
     var attivo = b.attivo();
     if (b.tipo === 'simulatore') {
       log.push('Nel Simulatore non si guadagna esperienza.');
+    } else if (b.tipo === 'duello') {
+      // Nei duelli non si guadagna esperienza.
     } else {
       daiEsperienza(stato, attivo.membro, base, b.risultato);
       log.push(attivo.nome + ' guadagna ' + base + ' punti esperienza.');
@@ -190,7 +194,7 @@
       });
       ricostruisciSquadra(b);
     }
-    if (b.tipo === 'allenatore' && b.indiceNemico < b.nemici.length - 1) {
+    if ((b.tipo === 'allenatore' || b.tipo === 'duello') && b.indiceNemico < b.nemici.length - 1) {
       b.indiceNemico++;
       var prossimo = b.nemici[b.indiceNemico];
       b.nemico = combattente(prossimo.id, prossimo.livello);
@@ -227,14 +231,14 @@
       b.cambioObbligato = true;
       log.push('Scegli un altro Eco da mandare in campo.');
     } else {
-      b.fine = b.tipo === 'simulatore' ? 'fine-simulazione' : 'sconfitta';
+      b.fine = b.tipo === 'simulatore' ? 'fine-simulazione' : b.tipo === 'duello' ? 'sconfitta-duello' : 'sconfitta';
     }
   }
 
   // Probabilità di fuga. Dipende dalla velocità e dal livello dei due Echi.
   // Ogni tentativo fallito rende il successivo un po' più facile.
   N.probabilitaFuga = function (b) {
-    if (b.tipo === 'simulatore') return 1;
+    if (b.tipo === 'simulatore' || b.tipo === 'duello') return 1;
     var g = b.attivo(), n = b.nemico;
     var p = 0.35 + 0.4 * (g.st.velocita / n.st.velocita);
     p -= Math.max(0, n.livello - g.livello) * 0.08;
@@ -266,8 +270,8 @@
     if (azione.tipo === 'fuga') {
       var esito = Math.random() < N.probabilitaFuga(b);
       if (esito) {
-        log.push(b.tipo === 'simulatore' ? 'Spegni il Simulatore.' : 'Ti allontani senza voltarti.');
-        b.fine = 'fuga';
+        log.push(b.tipo === 'simulatore' ? 'Spegni il Simulatore.' : b.tipo === 'duello' ? 'Ti arrendi e saluti il tuo avversario.' : 'Ti allontani senza voltarti.');
+        b.fine = b.tipo === 'duello' ? 'resa' : 'fuga';
         b.log = log; sincronizza(b); return;
       }
       b.fughe++;

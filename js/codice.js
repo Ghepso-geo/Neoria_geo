@@ -1,14 +1,26 @@
 // Neoria · Codice Sintonizzatore.
 // Il codice porta la squadra da un Nodo all'altro.
-// Contiene versione, Nodi completati, crediti, i 4 Echi in squadra e uno zaino ridotto.
+// Contiene versione, Nodi completati, crediti, i 4 Echi in squadra, uno zaino ridotto,
+// i Punti Risonanza e i sigilli delle Parole di Risonanza (dalla versione 2).
 // Non contiene le mosse, l'esperienza parziale né il deposito dell'Archivio.
 (function () {
   'use strict';
   var N = window.NEORIA;
   var ALFABETO = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   var OGGETTI_CODICE = ['cristallo', 'ricarica', 'ricarica_totale', 'riavvio', 'modulo'];
-  var VERSIONE = 1;
-  var LUNGHEZZA = 18;
+  var VERSIONE = 2;
+  var LUNGHEZZA = { 1: 18, 2: 22 };
+
+  function maschera16(lista) {
+    var mask = 0;
+    (lista || []).forEach(function (k) { var n = parseInt(k, 10); if (n >= 1 && n <= 16) mask |= 1 << (n - 1); });
+    return mask;
+  }
+  function daMaschera16(mask) {
+    var out = [];
+    for (var k = 1; k <= 16; k++) if (mask & (1 << (k - 1))) out.push(String(k).padStart(2, '0'));
+    return out;
+  }
 
   function maschera(i) { return (i * 73 + 41) & 255; }
 
@@ -44,8 +56,7 @@
   N.generaCodice = function (stato) {
     var b = [];
     b.push(VERSIONE);
-    var mask = 0;
-    (stato.nodiCompletati || []).forEach(function (k) { var n = parseInt(k, 10); if (n >= 1 && n <= 16) mask |= 1 << (n - 1); });
+    var mask = maschera16(stato.nodiCompletati);
     b.push((mask >> 8) & 255, mask & 255);
     var cr = Math.max(0, Math.min(65535, stato.crediti));
     b.push((cr >> 8) & 255, cr & 255);
@@ -54,6 +65,10 @@
       b.push(m ? m.id : 0, m ? m.livello : 0);
     }
     OGGETTI_CODICE.forEach(function (k) { b.push(Math.min(255, stato.zaino[k] || 0)); });
+    var punti = Math.max(0, Math.min(65535, stato.punti || 0));
+    b.push((punti >> 8) & 255, punti & 255);
+    var sig = maschera16(stato.sigilli);
+    b.push((sig >> 8) & 255, sig & 255);
     var offuscati = b.map(function (x, j) { return x ^ maschera(j); });
     offuscati.push(controllo(b));
     var testo = inBase32(offuscati);
@@ -66,13 +81,14 @@
     var t = String(testo).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
     if (t.indexOf('NE1') === 0) t = t.slice(3);
     var byte = daBase32(t);
-    if (!byte || byte.length < LUNGHEZZA + 1) return { errore: 'Il codice è troppo corto o contiene caratteri sbagliati.' };
-    var dati = byte.slice(0, LUNGHEZZA).map(function (x, j) { return x ^ maschera(j); });
-    if (controllo(dati) !== byte[LUNGHEZZA]) return { errore: 'Il codice non è valido. Controlla di averlo copiato tutto senza errori.' };
-    if (dati[0] !== VERSIONE) return { errore: 'Questo codice viene da una versione diversa del gioco.' };
-    var mask = (dati[1] << 8) | dati[2];
-    var nodi = [];
-    for (var k = 1; k <= 16; k++) if (mask & (1 << (k - 1))) nodi.push(String(k).padStart(2, '0'));
+    if (!byte || byte.length < 19) return { errore: 'Il codice è troppo corto o contiene caratteri sbagliati.' };
+    var versione = byte[0] ^ maschera(0);
+    var lung = LUNGHEZZA[versione];
+    if (!lung) return { errore: 'Questo codice viene da una versione diversa del gioco. Forse serve aggiornare l\'app.' };
+    if (byte.length < lung + 1) return { errore: 'Il codice è troppo corto. Controlla di averlo copiato tutto.' };
+    var dati = byte.slice(0, lung).map(function (x, j) { return x ^ maschera(j); });
+    if (controllo(dati) !== byte[lung]) return { errore: 'Il codice non è valido. Controlla di averlo copiato tutto senza errori.' };
+    var nodi = daMaschera16((dati[1] << 8) | dati[2]);
     var squadra = [];
     for (var i = 0; i < 4; i++) {
       var id = dati[5 + i * 2], lv = dati[6 + i * 2];
@@ -83,7 +99,9 @@
     if (!squadra.length) return { errore: 'Il codice non contiene nessun Eco.' };
     var zaino = {};
     OGGETTI_CODICE.forEach(function (k, j) { zaino[k] = dati[13 + j]; });
-    return { nodi: nodi, crediti: (dati[3] << 8) | dati[4], squadra: squadra, zaino: zaino };
+    var punti = versione >= 2 ? (dati[18] << 8) | dati[19] : 0;
+    var sigilli = versione >= 2 ? daMaschera16((dati[20] << 8) | dati[21]) : [];
+    return { nodi: nodi, crediti: (dati[3] << 8) | dati[4], squadra: squadra, zaino: zaino, punti: punti, sigilli: sigilli };
   };
 
   N.qrSvg = function (testo) {

@@ -21,6 +21,9 @@ NEORIA.NODI['01'] = {
   },
   // Coordinate del contenitore cifrate con le quattro risposte. VERSIONE DI PROVA.
   finale: { iv: 'lMGz6wT1mhxkffcA', dati: 'HYZQcnirpKqGumaMsSxE1AIWCaAy9EWvWNKhzLhKMyQT7Q==' },
+  // Parola di Risonanza scritta dentro il coperchio del contenitore, salvata come impronta.
+  // VERSIONE DI PROVA. La parola di prova è «prisma».
+  parola: '9dbd0b4e6ca05822410f730e87d911b4899deb7d4c15a2f804a7957dc8290394',
   tappe: [
     {
       id: 'varco',

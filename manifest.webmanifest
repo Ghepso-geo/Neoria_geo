@@ -1,0 +1,16 @@
+{
+  "name": "Neoria",
+  "short_name": "Neoria",
+  "description": "Serie di geocaching con creature digitali da catturare.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0b1a",
+  "theme_color": "#0d0b1a",
+  "icons": [
+    { "src": "img/icone/app192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icone/app512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -4,7 +4,7 @@ Neoria è una serie di geocaching con creature digitali chiamate Echi. Il giocat
 
 ## Stato del lavoro
 
-I primi tre blocchi sono pronti e comprendono queste parti.
+I primi quattro blocchi sono pronti e comprendono queste parti.
 
 - Schermata iniziale con il codice del Nodo.
 - Introduzione con la lore e la scelta del primo Eco.
@@ -23,12 +23,15 @@ I primi tre blocchi sono pronti e comprendono queste parti.
 - Santuario con la battaglia contro la Custode e rivincita.
 - Coordinate del contenitore cifrate con le quattro risposte.
 - Codice Sintonizzatore con QR, codice di riserva e caricamento su un altro telefono.
-
-I Duelli di Risonanza e la lettura del QR con la fotocamera arriveranno nel prossimo blocco.
+- Duelli di Risonanza contro il codice di un amico, in modalità libera o equa al livello 30.
+- Lettura del codice QR con la fotocamera del telefono.
+- Profilo con Punti Risonanza, titoli, Frammenti e sigilli.
+- Parola di Risonanza che sblocca l'Eco speciale Iridia e il sigillo del Nodo.
+- Installazione sulla schermata Home e gioco senza rete dopo la prima apertura.
 
 ## Come provare la versione di prova
 
-Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `arena`. Le coordinate finali di prova sono finte.
+Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `arena`. La Parola di Risonanza di prova è `prisma`. Le coordinate finali di prova sono finte.
 
 ## Struttura dei file
 
@@ -39,6 +42,9 @@ Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattr
 - `js/battaglia.js` contiene le regole di battaglia, cattura ed esperienza.
 - `js/codice.js` crea e legge il Codice Sintonizzatore.
 - `js/vendor/qrcode.js` disegna i codici QR ed è una libreria libera con licenza MIT.
+- `js/vendor/jsqr.js` legge i codici QR dalla fotocamera ed è una libreria libera con licenza Apache 2.0.
+- `sw.js` salva una copia dell'app nel telefono per giocare senza rete. Quando si aggiungono file conviene aggiornare la sua lista e il numero della versione.
+- `manifest.webmanifest` permette di installare l'app sulla schermata Home.
 - `js/app.js` contiene le schermate e il salvataggio.
 - `fonts/` contiene i caratteri pixel con la loro licenza libera.
 - `img/` contiene i disegni in pixel art.
