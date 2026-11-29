@@ -407,7 +407,7 @@
     } else {
       corpo = corpoTappa(t, info);
     }
-    return testaTappa(t, t.numero, t.lat.toFixed(5) + ', ' + t.lon.toFixed(5)) + corpo;
+    return testaTappa(t, t.numero, t.lat.toFixed(6) + ', ' + t.lon.toFixed(6)) + corpo;
   }
 
   function boxDomanda(t, info, id) {
@@ -441,21 +441,40 @@
       '<div class="banner" style="background-image:url(\'' + t.sfondo + '\')"><div class="nome-tappa pixel" style="font-size:13px' + (colore ? ';border-color:' + colore : '') + '">' + esc(t.nome) + '</div></div>' +
       '<div class="box colonna" style="gap:8px">' +
         '<span class="etichetta">COORDINATE' + (nodo().prova ? ' DI PROVA' : '') + '</span>' +
-        '<span id="coord-tappa" style="font-size:26px;letter-spacing:1px">' + (coord || 'Calcolo in corso...') + '</span>' +
+        '<span id="coord-tappa" style="font-size:26px;letter-spacing:1px">' + (coord ? testoCoordinate(coord) : 'Calcolo in corso...') + '</span>' +
         '<a id="maps-tappa" class="bottone" style="background:var(--ciano);color:var(--nero);border:0' + (coord ? '' : ';display:none') + '" href="' + maps + '" target="_blank" rel="noopener">Apri in Google Maps</a>' +
-        '<button id="copia-tappa" class="contorno" data-azione="copia" data-testo="' + (coord || '') + '"' + (coord ? '' : ' style="display:none"') + '>Copia le coordinate</button>' +
+        '<button id="copia-tappa" class="contorno" data-azione="copia" data-testo="' + (coord ? formatoGeocaching(coord) : '') + '"' + (coord ? '' : ' style="display:none"') + '>Copia le coordinate</button>' +
       '</div>';
+  }
+
+  // Coordinate nel formato di Geocaching, per esempio N 45° 29.703 E 011° 47.842.
+  function formatoGeocaching(c) {
+    var p = c.split(',').map(function (x) { return parseFloat(x); });
+    if (p.length !== 2 || isNaN(p[0]) || isNaN(p[1])) return c;
+    function parte(v, pos, neg, cifre) {
+      var a = Math.abs(v), g = Math.floor(a), m = ((a - g) * 60).toFixed(3);
+      if (m === '60.000') { g++; m = '0.000'; }
+      if (m.length < 6) m = '0' + m;
+      var gs = String(g); while (gs.length < cifre) gs = '0' + gs;
+      return (v < 0 ? neg : pos) + ' ' + gs + '° ' + m;
+    }
+    return parte(p[0], 'N', 'S', 2) + ' ' + parte(p[1], 'E', 'W', 3);
+  }
+
+  // Formato di Geocaching in grande e coordinate decimali in piccolo.
+  function testoCoordinate(c) {
+    return esc(formatoGeocaching(c)) + '<br><small class="tenue" style="font-size:18px;letter-spacing:0">' + esc(c) + '</small>';
   }
 
   function mostraCoordinate(prefisso, c) {
     var el = document.getElementById('coord-' + prefisso);
     if (!el) return;
-    el.textContent = c;
+    el.innerHTML = testoCoordinate(c);
     var maps = document.getElementById('maps-' + prefisso);
     maps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.replace(/\s/g, ''));
     maps.style.display = '';
     var copia = document.getElementById('copia-' + prefisso);
-    copia.dataset.testo = c;
+    copia.dataset.testo = formatoGeocaching(c);
     copia.style.display = '';
   }
 
