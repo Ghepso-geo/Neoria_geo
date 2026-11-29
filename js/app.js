@@ -22,6 +22,7 @@
     if (!s.duelli) s.duelli = { vinti: 0, persi: 0 };
     if (!s.battuti) s.battuti = [];
     if (!s.nodiCompletati) s.nodiCompletati = [];
+    if (!s.sconfitteCustode) s.sconfitteCustode = 0;
     return s;
   }
 
@@ -43,7 +44,8 @@
       punti: 0,
       sigilli: [],
       duelli: { vinti: 0, persi: 0 },
-      battuti: []
+      battuti: [],
+      sconfitteCustode: 0
     };
   }
 
@@ -59,7 +61,7 @@
   }
 
   function nodo() { return N.NODI[stato ? stato.nodo : '01']; }
-  function infoTappa(id) { return stato.tappe[id] || (stato.tappe[id] = { aperta: false, cercato: false, allenatore: false }); }
+  function infoTappa(id) { return stato.tappe[id] || (stato.tappe[id] = { aperta: false, cercato: false, allenatore: false, errori: 0 }); }
   function tappeAperte() { return nodo().tappe.filter(function (t) { return infoTappa(t.id).aperta; }).length; }
 
   // ---------- Utilità ----------
@@ -161,7 +163,12 @@
       '<div class="riga" style="justify-content:center;gap:18px;align-items:flex-end">' +
         [1, 2, 3].map(function (id) { return '<img src="' + N.sprite(id) + '" alt="' + N.eco(id).nome + '" width="80" height="80">'; }).join('') +
       '</div>' +
-      '<p class="tenue centro" style="font-size:18px">Nessun GPS · Nessuna registrazione · Gratis</p>';
+      '<p class="tenue centro" style="font-size:18px">Nessun GPS · Nessuna registrazione · Gratis</p>' +
+      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
+  }
+
+  function bottoneAudio() {
+    return '<button class="link" data-azione="audio">' + (N.audioAttivo() ? 'Audio acceso' : 'Audio spento') + '</button>';
   }
 
   function trovaNodo(codice) {
@@ -359,10 +366,12 @@
         '<button class="oro" data-azione="vai" data-dove="negozio">Negozio</button>' +
         '<button class="contorno" data-azione="simulatore">Simulatore</button>' +
       '</div>' +
-      '<div class="griglia-2">' +
+      '<div class="griglia-3">' +
         '<button style="border-color:var(--magenta)" data-azione="apri-duelli" data-da="avamposto">Duelli</button>' +
+        '<button data-azione="vai" data-dove="diario">Diario</button>' +
         '<button data-azione="vai" data-dove="profilo">Profilo</button>' +
-      '</div>';
+      '</div>' +
+      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
   }
 
   // ---------- Tappa ----------
@@ -382,6 +391,8 @@
           '<p style="font-size:23px">' + esc(t.domanda) + '</p>' +
           '<input id="risposta" type="text" autocomplete="off" spellcheck="false" placeholder="La tua risposta">' +
           '<span id="msg-risposta" class="errore" style="min-height:22px"></span>' +
+          (t.indizio ? '<div id="box-indizio" class="riga" style="gap:10px;align-items:flex-start;border:2px dashed var(--giallo);border-radius:6px;padding:8px 10px' + (info.errori >= 2 ? '' : ';display:none') + '">' +
+            '<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="48" height="48" style="flex-shrink:0"><span style="font-size:20px">' + esc(t.indizio) + '</span></div>' : '') +
           '<button class="primario" data-azione="sblocca" data-tappa="' + t.id + '">Sblocca</button>' +
         '</div>';
     } else {
@@ -413,15 +424,26 @@
     var r = normalizza(input.value);
     if (!r) { msg.textContent = 'Scrivi una risposta.'; return; }
     if (!(window.crypto && crypto.subtle)) { msg.textContent = 'Il browser non riesce a verificare la risposta. Apri il gioco dal link ufficiale.'; return; }
+    var info = infoTappa(id);
     sha256(nodo().sale + r).then(function (h) {
-      if (h !== t.hash) {
+      var voce = (t.risposte || []).find(function (x) { return x.h === h; });
+      if (!voce && h !== t.hash) {
+        info.errori = (info.errori || 0) + 1;
+        salva();
+        N.suono('errore');
         msg.textContent = 'Il Diapason non risuona. Osserva meglio il luogo e riprova.';
+        var box = document.getElementById('box-indizio');
+        if (box && info.errori >= 2) box.style.display = '';
         input.select();
         return;
       }
-      var info = infoTappa(id);
+      // Ogni variante accettata contiene la risposta principale, che serve per le coordinate finali.
+      return (voce ? decifraTesto(nodo().sale + 'variante|' + r, voce.iv, voce.c) : Promise.resolve(r)).then(apri);
+    });
+
+    function apri(principale) {
       info.aperta = true;
-      info.risposta = r;
+      info.risposta = principale;
       var premio = '';
       if (t.premioSblocco) {
         for (var k in t.premioSblocco) {
@@ -431,12 +453,15 @@
       }
       salva();
       mostra();
+      N.suono('sblocco');
       finestra(
         '<img src="img/icone/frammento.png" alt="" width="64" height="64">' +
         '<span class="titolo" style="color:var(--verde)">Tappa sbloccata!</span>' +
         '<p>' + esc(t.evento) + '</p>' + premio +
-        '<button class="primario" data-azione="chiudi">Continua</button>');
-    });
+        (t.diario ? '<p class="tenue">Hai trovato una nuova pagina del diario di Ilde. La leggi nel Diario dell\'Avamposto.</p>' : '') +
+        '<button class="primario" data-azione="chiudi">Continua</button>' +
+        (t.diario ? '<button class="contorno" data-azione="vai" data-dove="diario">Leggi il diario</button>' : ''));
+    }
   }
 
   // ---------- Santuario ----------
@@ -453,26 +478,41 @@
         '<p>' + (fatto ? nd.custode.nome + ': «Sei tornato, Sintonizzatore. Vuoi una rivincita? Il Frammento ce l\'hai già.»' : esc(nd.custode.frase)) + '</p>' +
       '</div>' +
       '<div class="box colonna" style="gap:6px"><span class="etichetta">LA SQUADRA DELLA CUSTODE</span><p>' + nd.custode.squadra.length + ' Echi molto forti. La battaglia non permette di fuggire. Prima di entrare controlla la vita della squadra e porta qualche Ricarica.</p></div>' +
+      (prestitoAttivo() ? '<div class="box riga" style="gap:10px;border:2px solid var(--ciano)"><img src="' + N.sprite(nd.custode.prestito.id) + '" alt="" width="64" height="64"><p>Ilde: «Vera è dura anche con me. Ti presto il mio ' + N.eco(nd.custode.prestito.id).nome + '. Combatterà per primo al tuo fianco in questa battaglia e poi tornerà da me.»</p></div>' : '') +
       '<button class="primario" style="background:var(--magenta)" data-azione="custode">' + (fatto ? 'Rivincita con ' : 'Sfida ') + nd.custode.nome + '</button>' +
       (fatto ? '<button class="contorno" data-azione="vai" data-dove="fine">Rivedi coordinate e codice</button>' : '');
+  }
+
+  // Dopo due sconfitte contro la Custode Ilde presta un Eco, finché il Nodo non è completato.
+  function prestitoAttivo() {
+    var nd = nodo();
+    return !!nd.custode.prestito && stato.sconfitteCustode >= 2 && stato.nodiCompletati.indexOf(nd.numero) < 0;
   }
 
   function sfidaCustode() {
     var nd = nodo();
     var base = N.livelloBase(stato);
     var fatto = (stato.nodiCompletati || []).indexOf(nd.numero) >= 0;
+    var squadra = null;
+    if (prestitoAttivo()) {
+      var p = nd.custode.prestito, lv = Math.min(50, base + p.piu);
+      squadra = [{ id: p.id, livello: lv, esp: 0, vita: N.statistiche(p.id, lv).vita, prestito: true }].concat(stato.squadra);
+    }
     avviaBattaglia({
+      squadra: squadra,
       tipo: 'allenatore', custode: true, titolo: nd.custode.nome, sprite: nd.custode.sprite, sfondo: nd.santuario.sfondo,
       ritorno: 'santuario', frase: nd.custode.frase,
       premio: fatto ? nd.custode.premioRivincita : nd.custode.premio,
       nemici: nd.custode.squadra.map(function (x) { return { id: x.id, livello: Math.min(50, base + x.piu) }; })
     });
+    if (battaglia && squadra) battaglia.log.push('Ilde ti presta ' + N.eco(squadra[0].id).nome + ' per questa battaglia.');
   }
 
   function completaNodo() {
     var nd = nodo();
     stato.nodiCompletati = stato.nodiCompletati || [];
     var primaVolta = stato.nodiCompletati.indexOf(nd.numero) < 0;
+    stato.sconfitteCustode = 0;
     if (primaVolta) stato.nodiCompletati.push(nd.numero);
     stato.frammenti = stato.nodiCompletati.length;
     stato.ricalibraUsata = false;
@@ -484,15 +524,19 @@
 
   function base64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
 
+  // Decifra un testo con una chiave ricavata da una frase segreta.
+  function decifraTesto(frase, iv, dati) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(frase)).then(function (h) {
+      return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']);
+    }).then(function (k) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64(iv) }, k, base64(dati));
+    }).then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+
   function decifraFinale() {
     var nd = nodo();
     var risposte = nd.tappe.map(function (t) { return infoTappa(t.id).risposta || ''; });
-    var chiave = new TextEncoder().encode(nd.sale + 'finale|' + risposte.join('|'));
-    return crypto.subtle.digest('SHA-256', chiave).then(function (h) {
-      return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']);
-    }).then(function (k) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64(nd.finale.iv) }, k, base64(nd.finale.dati));
-    }).then(function (buf) { return new TextDecoder().decode(buf); });
+    return decifraTesto(nd.sale + 'finale|' + risposte.join('|'), nd.finale.iv, nd.finale.dati);
   }
 
   function schermataFine() {
@@ -789,7 +833,7 @@
             var p = Math.round(c.vita / c.max * 100);
             var no = c.vita <= 0 || i === b.indiceAttivo;
             return '<button class="riga" style="justify-content:flex-start;gap:10px;min-height:56px" data-azione="b-cambia" data-i="' + i + '"' + (no ? ' disabled' : '') + '>' +
-              '<img src="' + N.sprite(c.id) + '" alt="" width="40" height="40"><span class="colonna" style="flex-grow:1;gap:4px;text-align:left"><span>' + c.nome + ' · Lv ' + c.livello + (i === b.indiceAttivo ? ' · in campo' : '') + '</span>' + barra(p, coloreVita(p)) + '</span><span class="tenue" style="font-size:18px">' + c.vita + '/' + c.max + '</span></button>';
+              '<img src="' + N.sprite(c.id) + '" alt="" width="40" height="40"><span class="colonna" style="flex-grow:1;gap:4px;text-align:left"><span>' + c.nome + ' · Lv ' + c.livello + (c.membro && c.membro.prestito ? ' · di Ilde' : '') + (i === b.indiceAttivo ? ' · in campo' : '') + '</span>' + barra(p, coloreVita(p)) + '</span><span class="tenue" style="font-size:18px">' + c.vita + '/' + c.max + '</span></button>';
           }).join('') + '</div>' +
           (forzato ? '' : '<button class="link" data-azione="b-pannello" data-p="mosse">Annulla</button>');
       } else if (pannello === 'zaino') {
@@ -825,26 +869,33 @@
           '</div>' +
           (duello ? '<p class="tenue" style="font-size:18px">Duello ' + (b.modo === 'equo' ? 'equo' : 'libero') + '. Nei duelli non si usano oggetti e non si cattura.</p>' : '') +
           (b.tipo === 'allenatore' ? '<p class="tenue" style="font-size:18px">Contro un allenatore non puoi catturare Echi né fuggire.</p>' : '') +
-          (selv && b.tentativi ? '<p class="tenue" style="font-size:18px">Tentativi di cattura ' + b.tentativi + ' di 3.</p>' : '');
+          (selv && b.tentativi ? '<p class="tenue" style="font-size:18px">Tentativi di cattura ' + b.tentativi + ' di 3.</p>' : '') +
+          bottoneAudio();
       }
     }
 
+    // L'animazione del colpo si vede una volta sola, subito dopo l'attacco.
+    b.colpito = {};
     return arena + messaggio + comandi;
   }
 
   function azioneBattaglia(azione) {
     N.turno(stato, battaglia, azione);
+    N.suoni(battaglia.suoni);
     pannello = 'mosse';
     oggettoScelto = null;
     salva();
     mostra();
-    if (battaglia.fine) setTimeout(fineBattaglia, 650);
+    if (battaglia.fine) setTimeout(fineBattaglia, 650 + Math.max(0, battaglia.suoni.length - 1) * 350);
   }
 
   function fineBattaglia() {
     var b = battaglia;
     if (!b || b.chiusa) return;
     b.chiusa = true;
+    var livello = b.risultato.some(function (x) { return x.indexOf('sale al livello') >= 0; });
+    if (b.fine === 'vittoria' || b.fine === 'cattura') N.suoni(livello ? ['vittoria', null, null, 'livello'] : ['vittoria']);
+    else if (b.fine === 'sconfitta' || b.fine === 'sconfitta-duello') N.suono('sconfitta');
     var righe = b.risultato.map(function (r) { return '<p class="successo">' + esc(r) + '</p>'; }).join('');
     var ritorno = b.ritorno;
     var bottoni = '<button class="primario" data-azione="b-esci">' + (ritorno === 'avamposto' ? 'Torna all\'Avamposto' : 'Torna alla tappa') + '</button>';
@@ -860,12 +911,17 @@
       var perdita = Math.floor(stato.crediti * 0.25);
       stato.crediti -= perdita;
       curaTutti();
+      var aiuto = '';
+      if (b.custode && stato.nodiCompletati.indexOf(nodo().numero) < 0) {
+        stato.sconfitteCustode++;
+        if (stato.sconfitteCustode === 2) aiuto = ' Vera è molto forte. La prossima volta ti presterò uno dei miei Echi.';
+      }
       salva();
       battaglia = null;
       finestra(
         '<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="96" height="96">' +
         '<span class="titolo" style="color:var(--arancio)">Sconfitta</span>' +
-        '<p>Ilde: «Ti ho riportato all\'Avamposto. Ho curato la vita di tutti gli Echi della squadra. Il viaggio di ritorno ti è costato ' + perdita + ' crediti.»</p>' +
+        '<p>Ilde: «Ti ho riportato all\'Avamposto. Ho curato la vita di tutti gli Echi della squadra. Il viaggio di ritorno ti è costato ' + perdita + ' crediti.' + aiuto + '»</p>' +
         '<button class="primario" data-azione="vai" data-dove="avamposto">Torna all\'Avamposto</button>');
       return;
     }
@@ -1094,6 +1150,7 @@
         testo = 'La luce si scompone in mille colori. Iridia, l\'Eco speciale, si mostra solo a chi trova la Parola. Iridia arriva al livello ' + lv + (inSquadra ? ' ed entra nella tua squadra.' : ' e va nel deposito dell\'Archivio perché la squadra è piena.') + ' Ricevi anche il sigillo del Nodo ' + nd.numero + '.';
       }
       salva();
+      N.suono('speciale');
       finestra(img + '<span class="titolo" style="color:var(--magenta)">La Parola risuona!</span><p>' + esc(testo) + '</p>' +
         '<button class="primario" data-azione="vai" data-dove="profilo">Fantastico</button>');
     });
@@ -1168,6 +1225,48 @@
     }).catch(function () {
       msg('Non riesco ad aprire la fotocamera. Controlla il permesso nelle impostazioni del browser oppure scrivi il codice a mano.');
     });
+  }
+
+  // ---------- Diario di Ilde ----------
+
+  function schermataDiario() {
+    var nd = nodo();
+    var pagine = nd.tappe.filter(function (t) { return t.diario; }).map(function (t) {
+      return { pagina: t.diario, aperta: infoTappa(t.id).aperta, dove: 'alla tappa ' + t.numero + ', ' + t.nome };
+    });
+    if (nd.custode.diario) pagine.push({ pagina: nd.custode.diario, aperta: stato.nodiCompletati.indexOf(nd.numero) >= 0, dove: 'sconfiggendo la Custode' });
+    var trovate = pagine.filter(function (p) { return p.aperta; }).length;
+    return '' +
+      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo" style="font-size:12px">Diario di Ilde</span></div>' +
+      '<div class="box riga" style="padding:10px 12px"><img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="56" height="56" style="flex-shrink:0"><p style="font-size:20px">Ilde: «Ho perso le pagine del mio diario lungo il Nodo. Ogni tappa che apri me ne restituisce una.»</p></div>' +
+      '<span class="etichetta">PAGINE TROVATE · ' + trovate + ' SU ' + pagine.length + '</span>' +
+      pagine.map(function (p, i) {
+        if (!p.aperta) return '<div class="box colonna" style="gap:4px;border:2px dashed var(--viola-scuro);background:transparent"><span class="etichetta" style="color:var(--viola)">PAGINA ' + (i + 1) + '</span><p class="tenue">Pagina strappata. La ritrovi ' + esc(p.dove) + '.</p></div>';
+        return '<div class="box colonna" style="gap:8px;border:2px solid var(--giallo);background:#221d10"><span class="etichetta" style="color:var(--giallo)">PAGINA ' + (i + 1) + '</span><span class="pixel" style="font-size:11px">' + esc(p.pagina.titolo) + '</span><p style="font-size:21px;line-height:1.2">' + esc(p.pagina.testo) + '</p></div>';
+      }).join('');
+  }
+
+  // ---------- Crediti ----------
+
+  var PROFILO_GEOCACHING = 'https://www.geocaching.com/p/?guid=4bb11831-ebe7-46f3-af40-4f0d8afc661c&wid=571badba-ae7d-443b-b36c-d1a62cfb98b3&ds=2';
+
+  function schermataCrediti() {
+    var ritorno = stato && stato.introFatta ? 'avamposto' : 'inizio';
+    var voce = function (titolo, testo) { return '<div class="box colonna" style="gap:6px"><span class="etichetta">' + titolo + '</span><p style="font-size:20px">' + testo + '</p></div>'; };
+    return '' +
+      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="' + ritorno + '" aria-label="Indietro">‹</button><span class="titolo" style="font-size:12px">Crediti</span></div>' +
+      '<div class="colonna centro" style="align-items:center;gap:10px"><img src="img/icone/logo.png" alt="Neoria" width="216" height="60"><p>Una serie di geocache ideata da Ghepso.</p></div>' +
+      '<div class="box colonna" style="gap:10px;border:2px solid var(--ciano)">' +
+        '<span class="etichetta" style="color:var(--ciano)">CONTATTI E SEGNALAZIONI</span>' +
+        '<p style="font-size:20px">Hai trovato un problema in una tappa o nell\'app? Controlla la pagina della cache su Geocaching e scrivi un messaggio privato a Ghepso dalla sua pagina profilo.</p>' +
+        '<a class="bottone contorno" href="' + PROFILO_GEOCACHING + '" target="_blank" rel="noopener">Profilo di Ghepso su Geocaching</a>' +
+      '</div>' +
+      voce('STORIA, GIOCO E DISEGNI', 'Gli Echi, i personaggi, i luoghi e la storia di Neoria sono originali. Il gioco è stato sviluppato da Ghepso con l\'aiuto di Claude, un assistente di intelligenza artificiale.') +
+      voce('SUONI', 'I suoni sono generati direttamente dall\'app con il sintetizzatore del browser e non usano file audio di altri autori.') +
+      voce('CARATTERI', 'VT323 di Peter Hull e Press Start 2P di CodeMan38 sono distribuiti con la licenza SIL Open Font License 1.1.') +
+      voce('LIBRERIE', 'qrcode-generator di Kazuhiko Arase disegna i codici QR con la licenza MIT. jsQR di Cosmo Wolfe legge i codici QR con la licenza Apache 2.0. I testi delle licenze sono nella cartella del progetto su GitHub.') +
+      voce('PRIVACY', 'L\'app non usa il GPS e non chiede registrazioni. La partita resta salvata solo nel tuo telefono. La fotocamera si accende solo quando scegli di inquadrare un codice QR e le immagini non lasciano mai il telefono.') +
+      '<p class="tenue centro" style="font-size:18px">Neoria è gratuita e non ha pubblicità.</p>';
   }
 
   // ---------- Ricalibra ----------
@@ -1372,6 +1471,7 @@
 
     if (dove === 'carica') { app.innerHTML = schermataCarica(); window.scrollTo(0, 0); return; }
     if (dove === 'duelli') { app.innerHTML = schermataDuelli(); window.scrollTo(0, 0); return; }
+    if (dove === 'crediti') { app.innerHTML = schermataCrediti(); window.scrollTo(0, 0); return; }
     if (dove !== 'inizio' && !stato) { location.replace('#/inizio'); return; }
     if (dove !== 'inizio' && dove !== 'intro' && !stato.introFatta) { location.replace('#/intro'); return; }
 
@@ -1390,6 +1490,7 @@
       case 'negozio': html = schermataNegozio(); break;
       case 'fine': html = schermataFine(); break;
       case 'profilo': html = schermataProfilo(); break;
+      case 'diario': html = schermataDiario(); break;
       default: html = schermataInizio();
     }
     if (html === '') return;
@@ -1461,6 +1562,7 @@
       case 'duello': avviaDuello(); break;
       case 'parola': provaParola(); break;
       case 'scanner': apriScanner(d.input); break;
+      case 'audio': N.cambiaAudio(); b.textContent = N.audioAttivo() ? 'Audio acceso' : 'Audio spento'; break;
     }
   });
 
