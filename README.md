@@ -37,9 +37,9 @@ I primi cinque blocchi sono pronti e comprendono queste parti.
 - Parola di Risonanza che sblocca l'Eco speciale Iridia e il sigillo del Nodo.
 - Installazione sulla schermata Home e gioco senza rete dopo la prima apertura.
 
-## Come provare la versione di prova
+## Il Nodo 01
 
-Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `4` oppure `quattro` per l'Arena. Ogni tappa accetta anche alcune varianti, per esempio `il varco` o `varchi`. La risposta di prova del Santuario è `cerchio`. La Parola di Risonanza di prova è `prisma`. Le coordinate finali di prova sono finte.
+Il Nodo 01 si trova a Villafranca Padovana. Il codice del Nodo è scritto nella pagina della cache su Geocaching. Le risposte, le coordinate del Santuario, le coordinate del contenitore e la Parola di Risonanza sono salvate solo in forma cifrata. Il file con le risposte in chiaro resta fuori da GitHub.
 
 ## Struttura dei file
 
