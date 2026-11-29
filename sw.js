@@ -2,7 +2,7 @@
 // Con la rete l'app scarica sempre la versione più recente.
 // Senza rete, per esempio in un bosco, usa la copia salvata nel telefono.
 // Quando si aggiungono file nuovi conviene aggiungerli alla lista e cambiare il numero della versione.
-var VERSIONE = 'neoria-3';
+var VERSIONE = 'neoria-4';
 var FILE = [
   "./",
   "index.html",
@@ -58,7 +58,14 @@ var FILE = [
   "img/echi/testudra.png",
   "img/echi/testudrax.png",
   "img/echi/vulpara.png",
-  "img/echi/vulparion.png"
+  "img/echi/vulparion.png",
+  "img/echi/radiola.png",
+  "img/echi/corvix.png",
+  "img/echi/ranuvox.png",
+  "img/echi/talpix.png",
+  "img/echi/alveara.png",
+  "img/echi/lanternix.png",
+  "img/echi/tempestra.png"
 ];
 
 self.addEventListener('install', function (e) {

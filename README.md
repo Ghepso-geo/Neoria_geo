@@ -11,6 +11,7 @@ I primi cinque blocchi sono pronti e comprendono queste parti.
 - Avamposto con le tappe e il salvataggio automatico nel telefono.
 - Tappe con coordinate, link a Google Maps, domanda di sblocco e ricerca di oggetti.
 - Squadra con deposito dell'Archivio, Zaino e Archivio.
+- Venti Echi in tutto, con tre iniziali e sei evoluzioni. Ogni Eco evolve al massimo una volta.
 - Battaglie con gli Echi selvatici, cattura con i Cristalli di Sintonia, sfide con gli allenatori e Simulatore.
 - Esperienza, livelli, nuove mosse ed evoluzioni.
 - Scansione del Diapason per cercare oggetti, una volta per tappa.
