@@ -67,6 +67,7 @@
     var prefisso = chiAttacca === 'nemico' ? (b.tipo === 'selvatico' ? 'Il ' + att.nome + ' selvatico' : att.nome + ' avversario') : att.nome;
     if (m.elemento === 'Supporto') {
       att.usate[chiave] = true;
+      b.suoni.push('supporto');
       if (chiave === 'autoriparo') {
         var cura = Math.round(att.max * 0.3);
         att.vita = Math.min(att.max, att.vita + cura);
@@ -80,6 +81,7 @@
     var r = calcolaDanno(att, dif, chiave);
     dif.vita = Math.max(0, dif.vita - r.danno);
     b.colpito[chiAttacca === 'nemico' ? 'giocatore' : 'nemico'] = true;
+    b.suoni.push(r.molt > 1 ? 'super' : 'colpo');
     var nota = r.molt > 1 ? ' È superefficace!' : r.molt < 1 ? ' Non è molto efficace.' : '';
     log.push(prefisso + ' usa ' + m.nome + '.' + nota);
   }
@@ -153,6 +155,7 @@
       turno: 0,
       log: [],
       colpito: {},
+      suoni: [],
       fine: null,
       cambioObbligato: false,
       risultato: []
@@ -178,6 +181,7 @@
   function nemicoKo(stato, b, log) {
     var n = b.nemico;
     sincronizza(b);
+    b.suoni.push('ko');
     log.push((b.tipo === 'selvatico' ? 'Il ' + n.nome + ' selvatico' : n.nome) + ' è esausto.');
     var base = n.livello * 4;
     if (b.tipo === 'allenatore') base = Math.round(base * 1.5);
@@ -225,6 +229,7 @@
 
   function giocatoreKo(b, log) {
     var a = b.attivo();
+    b.suoni.push('ko');
     log.push(a.nome + ' è esausto.');
     var vivi = b.squadra.filter(function (c) { return c.vita > 0; });
     if (vivi.length) {
@@ -254,6 +259,7 @@
     if (b.fine) return;
     var log = [];
     b.colpito = {};
+    b.suoni = [];
     b.turno++;
 
     if (b.cambioObbligato) {
@@ -272,6 +278,7 @@
       if (esito) {
         log.push(b.tipo === 'simulatore' ? 'Spegni il Simulatore.' : b.tipo === 'duello' ? 'Ti arrendi e saluti il tuo avversario.' : 'Ti allontani senza voltarti.');
         b.fine = b.tipo === 'duello' ? 'resa' : 'fuga';
+        b.suoni.push('fuga');
         b.log = log; sincronizza(b); return;
       }
       b.fughe++;
@@ -306,8 +313,10 @@
       var tab = PROBABILITA_CATTURA[N.eco(n.id).rarita] || PROBABILITA_CATTURA['Comune'];
       var p = n.vita / n.max < 0.2 ? tab[2] : n.vita / n.max < 0.5 ? tab[1] : tab[0];
       log.push('Lanci un Cristallo di Sintonia...');
+      b.suoni.push('cristallo');
       if (Math.random() < p) {
         log.push('Il Cristallo brilla. ' + n.nome + ' è in sintonia con te!');
+        b.suoni.push('cattura');
         var membro = { id: n.id, livello: n.livello, esp: 0, vita: n.vita };
         if (stato.squadra.length < 4) { stato.squadra.push(membro); b.risultato.push(n.nome + ' entra nella tua squadra.'); }
         else { stato.archivio.push(membro); b.risultato.push('La squadra è piena. ' + n.nome + ' va nel deposito dell\'Archivio.'); }
@@ -321,6 +330,7 @@
         b.log = log; sincronizza(b); return;
       }
       log.push('Il Cristallo si spegne. Tentativo ' + b.tentativi + ' di 3.');
+      b.suoni.push('errore');
     }
 
     var g = b.attivo();

@@ -31,7 +31,7 @@ I primi quattro blocchi sono pronti e comprendono queste parti.
 
 ## Come provare la versione di prova
 
-Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `arena`. La Parola di Risonanza di prova è `prisma`. Le coordinate finali di prova sono finte.
+Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `4` oppure `quattro` per l'Arena. Ogni tappa accetta anche alcune varianti, per esempio `il varco` o `varchi`. La Parola di Risonanza di prova è `prisma`. Le coordinate finali di prova sono finte.
 
 ## Struttura dei file
 
