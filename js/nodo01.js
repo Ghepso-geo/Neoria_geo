@@ -46,7 +46,7 @@ NEORIA.NODI['01'] = {
       premioSblocco: { cristallo: 5 },
       indizio: 'Ilde: «Guarda le colonne del Varco. La risposta è proprio il nome di questo luogo.»',
       diario: { titolo: 'Il primo giorno di silenzio', testo: 'Quella mattina io ero in laboratorio quando tutti gli schermi si spensero insieme. La città rimase muta per tre ore. Dopo il buio una luce azzurra uscì da un vecchio sensore del parco e prese la forma di una piccola creatura. Quella creatura mi guardava come se mi conoscesse. Quel giorno io ho capito che la Trama non era morta. I suoi dati avevano solo cambiato forma.' },
-      selvatici: [{ id: 7, peso: 1 }, { id: 8, peso: 1 }],
+      selvatici: [{ id: 7, peso: 2 }, { id: 8, peso: 2 }, { id: 16, peso: 1 }],
       allenatore: { nome: 'Agente del Collettivo', sprite: 'img/personaggi/agente.png', frase: '«Gli Echi vanno spenti. Ordini del Collettivo.»',
         squadra: [{ id: 8, piu: 0 }], premio: { crediti: 60, oggetto: 'ricarica' } },
       ricerca: { utili: ['ricarica', 'cristallo'], luogo: 'tra le colonne del Varco' }
@@ -66,7 +66,7 @@ NEORIA.NODI['01'] = {
       evento: "L'erba crepita di elettricità statica. Qualcosa ronza tra le siepi.",
       indizio: 'Ilde: «Ti trovi nella Radura Statica. Scrivi la prima parola del suo nome.»',
       diario: { titolo: 'Da dove nascono gli Echi', testo: 'Ogni Eco nasce dai dati che la Trama custodiva in un luogo. Bombyra viene dai sensori che misuravano l\'umidità delle siepi. Lampyra viene dai lampioni intelligenti che si accendevano al passaggio delle persone. Gli Echi ricordano ciò che erano. Un Eco nato da un lampione ha ancora paura del buio. Questa scoperta mi ha convinto che gli Echi sono vivi davvero.' },
-      selvatici: [{ id: 7, peso: 3 }, { id: 8, peso: 2 }],
+      selvatici: [{ id: 7, peso: 3 }, { id: 8, peso: 2 }, { id: 14, peso: 2 }, { id: 17, peso: 1 }],
       allenatore: { nome: 'Allenatrice della Radura', sprite: 'img/personaggi/allenatore.png', frase: '«Ho allenato i miei Echi tra queste siepi. Vediamo i tuoi!»',
         squadra: [{ id: 7, piu: 1 }, { id: 8, piu: 2 }], premio: { crediti: 80, oggetto: 'cristallo' } },
       ricerca: { utili: ['cristallo', 'cristallo', 'ricarica'], luogo: 'tra le foglie della Radura' }
@@ -87,7 +87,7 @@ NEORIA.NODI['01'] = {
       evento: 'I monitor del vecchio laboratorio si accendono da soli per un istante. Sullo schermo compare il simbolo del Collettivo Statico.',
       indizio: 'Ilde: «Sei davanti al Laboratorio Spento. La risposta è la seconda parola del nome.»',
       diario: { titolo: 'Il Collettivo Statico', testo: 'Il laboratorio in cui lavoravo adesso è vuoto. Alcuni miei colleghi hanno fondato il Collettivo Statico. Loro credono che la Trama riaccesa potrebbe spegnersi di nuovo e travolgere tutti. Per questo vogliono spegnere gli Echi prima che sia troppo tardi. Io non sono d\'accordo con loro. La loro paura però non è stupida e a volte mi tiene sveglia la notte.' },
-      selvatici: [{ id: 8, peso: 10 }, { id: 10, peso: 9 }, { id: 12, peso: 1 }],
+      selvatici: [{ id: 8, peso: 10 }, { id: 10, peso: 9 }, { id: 15, peso: 6 }, { id: 12, peso: 1 }],
       allenatore: { nome: 'Agente del Collettivo', sprite: 'img/personaggi/agente.png', frase: '«Questo laboratorio appartiene al Silenzio. Vattene!»',
         squadra: [{ id: 8, piu: 1 }, { id: 10, piu: 2 }], premio: { crediti: 100, oggetto: 'riavvio' } },
       ricerca: { utili: ['riavvio', 'ricarica'], luogo: 'tra i cassetti del Laboratorio' }
@@ -108,7 +108,7 @@ NEORIA.NODI['01'] = {
       evento: "L'acqua scorre in una spirale perfetta. Due allenatori si stanno già sfidando.",
       indizio: 'Ilde: «Conta gli archi intorno all\'Arena. Puoi scrivere il numero in cifre oppure in lettere.»',
       diario: { titolo: 'I Nodi e i Frammenti', testo: 'Il Diapason è la mia invenzione più importante. Il Diapason permette a un Sintonizzatore di parlare con gli Echi. Ho scoperto che i fili della Trama si incrociano in luoghi speciali chiamati Nodi. Ogni Nodo ha un Custode che protegge un Frammento di Chiave. Un Sintonizzatore con tutti i Frammenti potrebbe riaccendere la Trama. Nessuno sa che cosa succederebbe dopo.' },
-      selvatici: [{ id: 9, peso: 3 }, { id: 11, peso: 2 }],
+      selvatici: [{ id: 9, peso: 3 }, { id: 11, peso: 2 }, { id: 16, peso: 2 }],
       allenatore: { nome: "Allenatore dell'Arena", sprite: 'img/personaggi/allenatore.png', frase: '«L\'acqua scorre e io non mi fermo mai. In guardia!»',
         squadra: [{ id: 9, piu: 2 }, { id: 11, piu: 3 }], premio: { crediti: 120, oggetto: 'ricarica_totale' } },
       ricerca: { utili: ['ricarica_totale', 'ricarica'], luogo: "lungo i bordi dell'Arena" }
