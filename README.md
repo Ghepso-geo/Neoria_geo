@@ -4,7 +4,7 @@ Neoria è una serie di geocaching con creature digitali chiamate Echi. Il giocat
 
 ## Stato del lavoro
 
-I primi quattro blocchi sono pronti e comprendono queste parti.
+I primi cinque blocchi sono pronti e comprendono queste parti.
 
 - Schermata iniziale con il codice del Nodo.
 - Introduzione con la lore e la scelta del primo Eco.
@@ -20,8 +20,15 @@ I primi quattro blocchi sono pronti e comprendono queste parti.
 - Fuga dagli Echi selvatici che può fallire, con probabilità legata a velocità e livello.
 - Simulatore senza esperienza, solo per capire come funzionano le lotte.
 - Scelta dell'Eco che va in campo per primo.
-- Santuario con la battaglia contro la Custode e rivincita.
-- Coordinate del contenitore cifrate con le quattro risposte.
+- Nome del giocatore chiesto all'inizio, usato nei testi, nella cartolina, nel codice e nei Duelli.
+- Santuario come quinta tappa vicino al contenitore, con coordinate svelate dopo le quattro tappe e una domanda sul posto.
+- Battaglia contro la Custode con rivincita ed Eco in prestito da Ilde dopo due sconfitte.
+- Varianti delle risposte e indizio di Ilde dopo due errori.
+- Indizio scritto e foto indizio cifrati, da aprire solo se il giocatore lo desidera.
+- Diario di Ilde con una pagina per tappa.
+- Cartolina di Risonanza da salvare e allegare al log.
+- Suoni a 8 bit generati dal codice, con pulsante per spegnerli, e schermata Crediti.
+- Coordinate del contenitore cifrate con le cinque risposte.
 - Codice Sintonizzatore con QR, codice di riserva e caricamento su un altro telefono.
 - Duelli di Risonanza contro il codice di un amico, in modalità libera o equa al livello 30.
 - Lettura del codice QR con la fotocamera del telefono.
@@ -31,7 +38,7 @@ I primi quattro blocchi sono pronti e comprendono queste parti.
 
 ## Come provare la versione di prova
 
-Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `4` oppure `quattro` per l'Arena. Ogni tappa accetta anche alcune varianti, per esempio `il varco` o `varchi`. La Parola di Risonanza di prova è `prisma`. Le coordinate finali di prova sono finte.
+Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattro tappe sono `varco`, `radura`, `laboratorio` e `4` oppure `quattro` per l'Arena. Ogni tappa accetta anche alcune varianti, per esempio `il varco` o `varchi`. La risposta di prova del Santuario è `cerchio`. La Parola di Risonanza di prova è `prisma`. Le coordinate finali di prova sono finte.
 
 ## Struttura dei file
 
@@ -46,5 +53,8 @@ Il codice del Nodo di prova è `NEO-01-PROVA`. Le risposte di prova delle quattr
 - `sw.js` salva una copia dell'app nel telefono per giocare senza rete. Quando si aggiungono file conviene aggiornare la sua lista e il numero della versione.
 - `manifest.webmanifest` permette di installare l'app sulla schermata Home.
 - `js/app.js` contiene le schermate e il salvataggio.
+- `strumenti/prepara-risposte.js` trasforma risposte, varianti, coordinate, indizi e parola in dati cifrati. Il file dei segreti con le risposte in chiaro non va mai caricato su GitHub.
+- `img/indizi/` contiene le foto indizio cifrate.
+- `js/suoni.js` genera i suoni.
 - `fonts/` contiene i caratteri pixel con la loro licenza libera.
 - `img/` contiene i disegni in pixel art.

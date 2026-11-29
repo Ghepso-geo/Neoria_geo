@@ -45,7 +45,8 @@
       sigilli: [],
       duelli: { vinti: 0, persi: 0 },
       battuti: [],
-      sconfitteCustode: 0
+      sconfitteCustode: 0,
+      nome: ''
     };
   }
 
@@ -62,6 +63,10 @@
 
   function nodo() { return N.NODI[stato ? stato.nodo : '01']; }
   function infoTappa(id) { return stato.tappe[id] || (stato.tappe[id] = { aperta: false, cercato: false, allenatore: false, errori: 0 }); }
+  function nomeGiocatore() { return (stato && stato.nome) || 'Sintonizzatore'; }
+  // Sostituisce {nome} nei testi del Nodo con il nome del giocatore.
+  function testo(t) { return String(t || '').replace(/\{nome\}/g, nomeGiocatore()); }
+
   function tappeAperte() { return nodo().tappe.filter(function (t) { return infoTappa(t.id).aperta; }).length; }
 
   // ---------- Utilità ----------
@@ -221,7 +226,7 @@
 
   function puntiIntro() {
     var h = '<div class="punti">';
-    for (var i = 0; i < 7; i++) h += '<span class="' + (i === passoIntro ? 'ora' : i < passoIntro ? 'fatto' : '') + '"></span>';
+    for (var i = 0; i < 8; i++) h += '<span class="' + (i === passoIntro ? 'ora' : i < passoIntro ? 'fatto' : '') + '"></span>';
     return h + '</div>';
   }
 
@@ -240,11 +245,24 @@
         '<button class="primario" data-azione="intro-avanti">Avanti</button>';
     }
 
+    if (passoIntro === 4) {
+      return testa +
+        '<div class="colonna centro spazio" style="align-items:center;justify-content:center;gap:20px">' +
+          '<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="152" height="152">' +
+          '<p style="font-size:25px">Ilde: «Prima di cominciare dimmi come ti chiami. Se giochi a geocaching puoi usare il tuo nome di Geocaching.»</p>' +
+          '<div class="colonna" style="align-self:stretch;text-align:left"><label for="nome-giocatore" class="etichetta">IL TUO NOME</label>' +
+          '<input id="nome-giocatore" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Il tuo nome" value="' + esc(stato.nome || '') + '">' +
+          '<span id="msg-nome" class="errore" style="min-height:22px"></span>' +
+          '<span class="tenue" style="font-size:18px">Al massimo 16 caratteri tra lettere, numeri, spazi e trattini. Il nome compare nel gioco, nella cartolina e nei Duelli.</span></div>' +
+        '</div>' +
+        '<button class="primario" data-azione="intro-nome">Avanti</button>';
+    }
+
     var e = N.eco(sceltaIniziale + 1);
     var el = N.ELEMENTI[e.elemento];
     var evo = N.eco(e.evolve.in);
 
-    if (passoIntro === 4) {
+    if (passoIntro === 5) {
       return testa +
         '<div class="colonna" style="gap:6px"><span class="titolo" style="font-size:13px">Scegli il tuo primo Eco</span>' +
         '<span class="tenue">Ilde: «Tre Echi rispondono al tuo Diapason. Solo uno si legherà a te.»</span></div>' +
@@ -265,12 +283,12 @@
         '<button class="primario" data-azione="intro-conferma">Scegli ' + e.nome + '</button>';
     }
 
-    if (passoIntro === 5) {
+    if (passoIntro === 6) {
       return testa +
         '<div class="colonna centro spazio" style="align-items:center;justify-content:center;gap:20px">' +
           '<img src="' + N.sprite(e.id) + '" alt="' + e.nome + '" width="176" height="176">' +
           '<span class="titolo" style="color:var(--verde)">' + e.nome + ' è in sintonia con te!</span>' +
-          '<p style="font-size:24px">Il Nucleo di ' + e.nome + ' brilla più forte. Da oggi siete una squadra.</p>' +
+          '<p style="font-size:24px">Il Nucleo di ' + e.nome + ' brilla più forte. Da oggi tu e ' + e.nome + ' siete una squadra, ' + esc(nomeGiocatore()) + '.</p>' +
         '</div>' +
         '<button class="primario" data-azione="intro-avanti">Avanti</button>';
     }
@@ -283,7 +301,7 @@
       'Raggiungi le tappe del Nodo. Ogni tappa ha le coordinate e un link a Google Maps.',
       'Sul posto rispondi alla domanda. La risposta si trova solo guardandosi intorno e apre la tappa per sempre.',
       'Nelle tappe aperte cattura Echi, sfida gli allenatori e trova oggetti. Puoi farlo anche da casa.',
-      'Con quattro tappe aperte entra nel Santuario. Batti la Custode e ricevi le coordinate del contenitore.'
+      'Con quattro tappe aperte il Diapason svela dove si trova il Santuario, vicino al contenitore. Raggiungilo, rispondi alla sua domanda e batti la Custode per ricevere le coordinate del contenitore e gli indizi.'
     ];
     return '' +
       (daIntro ? '' : '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button></div>') +
@@ -293,7 +311,7 @@
           return '<div class="box riga" style="align-items:flex-start;padding:10px 12px"><span class="pixel" style="font-size:12px;color:var(--ciano);padding-top:2px">' + (i + 1) + '</span><span>' + p + '</span></div>';
         }).join('') +
         '<div class="riga" style="align-items:flex-start;border:2px solid var(--verde);border-radius:6px;padding:10px 12px"><img src="img/icone/frammento.png" alt="" width="28" height="28"><span>Alla fine ricevi il Codice Sintonizzatore. Conservalo per portare la squadra in ogni altro Nodo.</span></div>' +
-        '<div class="riga" style="align-items:flex-start;border:2px solid var(--magenta);border-radius:6px;padding:10px 12px"><img src="img/icone/sigillo.png" alt="" width="28" height="28"><span>Dentro il contenitore trovi la Parola di Risonanza. Scrivila nel Profilo per ricevere un premio speciale.</span></div>' +
+        '<div class="riga" style="align-items:flex-start;border:2px solid var(--magenta);border-radius:6px;padding:10px 12px"><img src="img/icone/sigillo.png" alt="" width="28" height="28"><span>Sul logbook del contenitore trovi la Parola di Risonanza. Scrivila nel Profilo per ricevere un premio speciale.</span></div>' +
         '<div class="box riga" style="align-items:flex-start;padding:10px 12px"><span class="pixel" style="font-size:12px;color:var(--magenta);padding-top:2px">VS</span><span>Nei Duelli di Risonanza sfidi il codice di un amico. I duelli non danno esperienza e non costano nulla. Ogni nuova vittoria dà Punti Risonanza e sblocca titoli nel Profilo.</span></div>' +
       '</div>' +
       '<span class="tenue" style="font-size:19px">Attento alle sconfitte. Ogni sconfitta ti costa il 25% dei crediti e ti riporta all\'Avamposto. Rileggi queste istruzioni quando vuoi dal pulsante Guida dell\'Avamposto.</span>' +
@@ -305,13 +323,14 @@
 
   function messaggioIlde() {
     var n = tappeAperte();
-    if (n === 0) return 'Raggiungi il Varco e rispondi alla prima domanda. Gli Echi ti stanno aspettando.';
-    if (n < 4) return 'Ottimo lavoro. Ti mancano ' + (4 - n) + ' tappe per aprire il Santuario.';
+    if (n === 0) return nomeGiocatore() + ', raggiungi il Varco e rispondi alla prima domanda. Gli Echi ti stanno aspettando.';
+    if (n < 4) return 'Ottimo lavoro, ' + nomeGiocatore() + '. Ti mancano ' + (4 - n) + ' tappe per svelare il Santuario.';
     if (stato.nodiCompletati.indexOf(nodo().numero) >= 0) {
-      if (stato.sigilli.indexOf(nodo().numero) < 0) return 'Hai completato il Nodo. Dentro il coperchio del contenitore c\'è una Parola di Risonanza. Scrivila nel Profilo.';
+      if (stato.sigilli.indexOf(nodo().numero) < 0) return 'Hai completato il Nodo. Sul logbook del contenitore c\'è una Parola di Risonanza. Scrivila nel Profilo.';
       return 'Il Nodo è completo. Sfida gli altri Sintonizzatori nei Duelli di Risonanza.';
     }
-    return 'Le quattro chiavi risuonano. Il Santuario ti aspetta.';
+    if (!infoTappa('santuario').aperta) return 'Le quattro chiavi risuonano. Il Diapason ha svelato dove si trova il Santuario. Raggiungilo e rispondi alla sua domanda.';
+    return 'Il Santuario è aperto. Vera Lumen ti aspetta.';
   }
 
   function schermataAvamposto() {
@@ -335,7 +354,8 @@
     var pronto = aperte === nd.tappe.length;
     tappe += '<button class="tappa ' + (pronto ? 'santuario-pronto' : 'chiusa-santuario') + '" data-azione="' + (pronto ? 'vai' : 'santuario-chiuso') + '" data-dove="santuario">' +
       '<span class="num" style="color:' + (pronto ? 'var(--magenta)' : 'inherit') + '">5</span>' +
-      '<span class="testi"><span class="nome">' + nd.santuario.nome + '</span><span class="stato">' + (pronto ? 'Le quattro chiavi lo hanno aperto' : 'Si apre con quattro chiavi') + '</span></span></button>';
+      '<span class="testi"><span class="nome">' + nd.santuario.nome + '</span><span class="stato">' + (!pronto ? 'Le quattro chiavi svelano dove si trova' :
+        stato.nodiCompletati.indexOf(nd.numero) >= 0 ? 'Custode sconfitta' : infoTappa('santuario').aperta ? 'Aperto · sfida la Custode' : 'Svelato · domanda sul posto') + '</span></span></button>';
 
     return '' +
       '<div class="riga" style="justify-content:space-between">' +
@@ -380,12 +400,18 @@
     var t = nodo().tappe.find(function (x) { return x.id === id; });
     if (!t) { vai('avamposto'); return ''; }
     var info = infoTappa(id);
-    var coord = t.lat.toFixed(5) + ', ' + t.lon.toFixed(5);
-    var maps = 'https://www.google.com/maps/search/?api=1&query=' + t.lat + ',' + t.lon;
 
     var corpo;
     if (!info.aperta) {
-      corpo = '' +
+      corpo = boxDomanda(t, info, t.id);
+    } else {
+      corpo = corpoTappa(t, info);
+    }
+    return testaTappa(t, t.numero, t.lat.toFixed(5) + ', ' + t.lon.toFixed(5)) + corpo;
+  }
+
+  function boxDomanda(t, info, id) {
+      return '' +
         '<div class="box colonna" style="gap:10px;border:2px solid var(--viola)">' +
           '<span class="etichetta">DOMANDA SUL POSTO</span>' +
           '<p style="font-size:23px">' + esc(t.domanda) + '</p>' +
@@ -393,32 +419,48 @@
           '<span id="msg-risposta" class="errore" style="min-height:22px"></span>' +
           (t.indizio ? '<div id="box-indizio" class="riga" style="gap:10px;align-items:flex-start;border:2px dashed var(--giallo);border-radius:6px;padding:8px 10px' + (info.errori >= 2 ? '' : ';display:none') + '">' +
             '<img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="48" height="48" style="flex-shrink:0"><span style="font-size:20px">' + esc(t.indizio) + '</span></div>' : '') +
-          '<button class="primario" data-azione="sblocca" data-tappa="' + t.id + '">Sblocca</button>' +
+          '<button class="primario" data-azione="sblocca" data-tappa="' + id + '">Sblocca</button>' +
         '</div>';
-    } else {
-      corpo = '' +
+  }
+
+  function corpoTappa(t, info) {
+      return '' +
         '<div class="box"><p>' + esc(t.evento) + '</p></div>' +
         '<div class="colonna" style="gap:10px">' +
           '<button class="contorno" style="min-height:56px" data-azione="esplora" data-tappa="' + t.id + '">Esplora · incontra un Eco selvatico</button>' +
           '<button style="min-height:56px;border-color:var(--rosso)" data-azione="sfida" data-tappa="' + t.id + '"' + (info.allenatore ? ' disabled' : '') + '>' + (info.allenatore ? 'Sfida · ' + esc(t.allenatore.nome) + ' battuto' : 'Sfida · ' + esc(t.allenatore.nome)) + '</button>' +
           '<button style="min-height:56px" data-azione="cerca" data-tappa="' + t.id + '"' + (info.cercato ? ' disabled' : '') + '>' + (info.cercato ? 'Scansione · già fatta' : 'Scansione · cerca un oggetto') + '</button>' +
         '</div>';
-    }
+  }
 
+  // Intestazione di una tappa con banner e coordinate. Con coord vuoto le coordinate arrivano dopo, già decifrate.
+  function testaTappa(t, numero, coord, colore) {
+    var maps = coord ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coord.replace(/\s/g, '')) : '#';
     return '' +
-      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="etichetta">TAPPA ' + t.numero + '</span></div>' +
-      '<div class="banner" style="background-image:url(\'' + t.sfondo + '\')"><div class="nome-tappa pixel" style="font-size:13px">' + esc(t.nome) + '</div></div>' +
+      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="etichetta">TAPPA ' + numero + '</span></div>' +
+      '<div class="banner" style="background-image:url(\'' + t.sfondo + '\')"><div class="nome-tappa pixel" style="font-size:13px' + (colore ? ';border-color:' + colore : '') + '">' + esc(t.nome) + '</div></div>' +
       '<div class="box colonna" style="gap:8px">' +
         '<span class="etichetta">COORDINATE' + (nodo().prova ? ' DI PROVA' : '') + '</span>' +
-        '<span style="font-size:26px;letter-spacing:1px">' + coord + '</span>' +
-        '<a class="bottone" style="background:var(--ciano);color:var(--nero);border:0" href="' + maps + '" target="_blank" rel="noopener">Apri in Google Maps</a>' +
-        '<button class="contorno" data-azione="copia" data-testo="' + coord + '">Copia le coordinate</button>' +
-      '</div>' +
-      corpo;
+        '<span id="coord-tappa" style="font-size:26px;letter-spacing:1px">' + (coord || 'Calcolo in corso...') + '</span>' +
+        '<a id="maps-tappa" class="bottone" style="background:var(--ciano);color:var(--nero);border:0' + (coord ? '' : ';display:none') + '" href="' + maps + '" target="_blank" rel="noopener">Apri in Google Maps</a>' +
+        '<button id="copia-tappa" class="contorno" data-azione="copia" data-testo="' + (coord || '') + '"' + (coord ? '' : ' style="display:none"') + '>Copia le coordinate</button>' +
+      '</div>';
+  }
+
+  function mostraCoordinate(prefisso, c) {
+    var el = document.getElementById('coord-' + prefisso);
+    if (!el) return;
+    el.textContent = c;
+    var maps = document.getElementById('maps-' + prefisso);
+    maps.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.replace(/\s/g, ''));
+    maps.style.display = '';
+    var copia = document.getElementById('copia-' + prefisso);
+    copia.dataset.testo = c;
+    copia.style.display = '';
   }
 
   function sblocca(id) {
-    var t = nodo().tappe.find(function (x) { return x.id === id; });
+    var t = id === 'santuario' ? nodo().santuario : nodo().tappe.find(function (x) { return x.id === id; });
     var input = document.getElementById('risposta');
     var msg = document.getElementById('msg-risposta');
     var r = normalizza(input.value);
@@ -456,7 +498,7 @@
       N.suono('sblocco');
       finestra(
         '<img src="img/icone/frammento.png" alt="" width="64" height="64">' +
-        '<span class="titolo" style="color:var(--verde)">Tappa sbloccata!</span>' +
+        '<span class="titolo" style="color:var(--verde)">' + (id === 'santuario' ? 'Santuario aperto!' : 'Tappa sbloccata!') + '</span>' +
         '<p>' + esc(t.evento) + '</p>' + premio +
         (t.diario ? '<p class="tenue">Hai trovato una nuova pagina del diario di Ilde. La leggi nel Diario dell\'Avamposto.</p>' : '') +
         '<button class="primario" data-azione="chiudi">Continua</button>' +
@@ -466,21 +508,36 @@
 
   // ---------- Santuario ----------
 
+  function risposteTappe() { return nodo().tappe.map(function (t) { return infoTappa(t.id).risposta || ''; }); }
+
   function schermataSantuario() {
     var nd = nodo();
     if (tappeAperte() < nd.tappe.length) { vai('avamposto'); return ''; }
     var fatto = (stato.nodiCompletati || []).indexOf(nd.numero) >= 0;
-    return '' +
-      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="etichetta">TAPPA 5</span></div>' +
-      '<div class="banner" style="background-image:url(\'' + nd.santuario.sfondo + '\')"><div class="nome-tappa pixel" style="font-size:13px;border-color:var(--magenta)">' + nd.santuario.nome + '</div></div>' +
+    var info = infoTappa('santuario');
+    setTimeout(function () {
+      decifraTesto(nd.sale + 'santuario|' + risposteTappe().join('|'), nd.santuario.coordinate.iv, nd.santuario.coordinate.dati)
+        .then(function (c) { mostraCoordinate('tappa', c); }, function () {
+          var el = document.getElementById('coord-tappa');
+          if (el) el.textContent = 'Non riesco a calcolare le coordinate. Una delle risposte salvate non è corretta.';
+        });
+      if (fatto) riempiFinale();
+    }, 0);
+    var testa = testaTappa(nd.santuario, 5, '', 'var(--magenta)');
+    if (!info.aperta) {
+      return testa +
+        '<div class="box riga" style="gap:10px;align-items:flex-start"><img src="img/personaggi/ilde.png" alt="Ilde Vanta" width="56" height="56" style="flex-shrink:0"><p style="font-size:20px">Ilde: «Le quattro chiavi hanno svelato il Santuario. Raggiungilo e rispondi alla domanda per entrare. Il contenitore non è lontano da lì.»</p></div>' +
+        boxDomanda(nd.santuario, info, 'santuario');
+    }
+    return testa +
       '<div class="box riga" style="align-items:flex-start">' +
         '<img src="' + nd.custode.sprite + '" alt="' + nd.custode.nome + '" width="96" height="96">' +
-        '<p>' + (fatto ? nd.custode.nome + ': «Sei tornato, Sintonizzatore. Vuoi una rivincita? Il Frammento ce l\'hai già.»' : esc(nd.custode.frase)) + '</p>' +
+        '<p>' + (fatto ? nd.custode.nome + ': «Sei tornato, ' + esc(nomeGiocatore()) + '. Vuoi una rivincita? Il Frammento ce l\'hai già.»' : esc(testo(nd.custode.frase))) + '</p>' +
       '</div>' +
       '<div class="box colonna" style="gap:6px"><span class="etichetta">LA SQUADRA DELLA CUSTODE</span><p>' + nd.custode.squadra.length + ' Echi molto forti. La battaglia non permette di fuggire. Prima di entrare controlla la vita della squadra e porta qualche Ricarica.</p></div>' +
       (prestitoAttivo() ? '<div class="box riga" style="gap:10px;border:2px solid var(--ciano)"><img src="' + N.sprite(nd.custode.prestito.id) + '" alt="" width="64" height="64"><p>Ilde: «Vera è dura anche con me. Ti presto il mio ' + N.eco(nd.custode.prestito.id).nome + '. Combatterà per primo al tuo fianco in questa battaglia e poi tornerà da me.»</p></div>' : '') +
       '<button class="primario" style="background:var(--magenta)" data-azione="custode">' + (fatto ? 'Rivincita con ' : 'Sfida ') + nd.custode.nome + '</button>' +
-      (fatto ? '<button class="contorno" data-azione="vai" data-dove="fine">Rivedi coordinate e codice</button>' : '');
+      (fatto ? boxFinale() + '<button class="contorno" data-azione="vai" data-dove="fine">Rivedi il codice e la cartolina</button>' : '');
   }
 
   // Dopo due sconfitte contro la Custode Ilde presta un Eco, finché il Nodo non è completato.
@@ -501,7 +558,7 @@
     avviaBattaglia({
       squadra: squadra,
       tipo: 'allenatore', custode: true, titolo: nd.custode.nome, sprite: nd.custode.sprite, sfondo: nd.santuario.sfondo,
-      ritorno: 'santuario', frase: nd.custode.frase,
+      ritorno: 'santuario', frase: testo(nd.custode.frase),
       premio: fatto ? nd.custode.premioRivincita : nd.custode.premio,
       nemici: nd.custode.squadra.map(function (x) { return { id: x.id, livello: Math.min(50, base + x.piu) }; })
     });
@@ -533,48 +590,109 @@
     }).then(function (buf) { return new TextDecoder().decode(buf); });
   }
 
-  function decifraFinale() {
+  function fraseFinale() {
     var nd = nodo();
-    var risposte = nd.tappe.map(function (t) { return infoTappa(t.id).risposta || ''; });
-    return decifraTesto(nd.sale + 'finale|' + risposte.join('|'), nd.finale.iv, nd.finale.dati);
+    return nd.sale + 'finale|' + risposteTappe().concat([infoTappa('santuario').risposta || '']).join('|');
   }
 
-  function schermataFine() {
+  // I dati finali contengono coordinate del contenitore, indizio scritto e foto indizio.
+  var datiFinali = null;
+  function decifraFinale() {
     var nd = nodo();
-    if ((stato.nodiCompletati || []).indexOf(nd.numero) < 0) { vai('avamposto'); return ''; }
-    var codice = N.generaCodice(stato);
-    setTimeout(function () {
-      decifraFinale().then(function (c) {
-        var el = document.getElementById('coord-finali');
-        if (!el) return;
-        el.textContent = c;
-        var q = c.replace(/\s/g, '');
-        document.getElementById('maps-finali').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-        document.getElementById('maps-finali').style.display = '';
-        document.getElementById('copia-finali').dataset.testo = c;
-        document.getElementById('copia-finali').style.display = '';
-      }, function () {
-        var el = document.getElementById('coord-finali');
-        if (el) el.textContent = 'Non riesco a calcolare le coordinate. Una delle risposte salvate non è corretta.';
-      });
-    }, 0);
+    return decifraTesto(fraseFinale(), nd.finale.iv, nd.finale.dati).then(function (t) {
+      try { datiFinali = JSON.parse(t); } catch (e) { datiFinali = { coordinate: t }; }
+      return datiFinali;
+    });
+  }
+
+  function riempiFinale() {
+    decifraFinale().then(function (f) {
+      mostraCoordinate('finali', f.coordinate);
+      var bt = document.getElementById('bottone-testo');
+      if (bt && f.indizio) bt.style.display = '';
+      var bf = document.getElementById('bottone-foto');
+      if (bf && f.foto) bf.style.display = '';
+      var ni = document.getElementById('nessun-indizio');
+      if (ni && !f.indizio && !f.foto) ni.style.display = '';
+    }, function () {
+      var el = document.getElementById('coord-finali');
+      if (el) el.textContent = 'Non riesco a calcolare le coordinate. Una delle risposte salvate non è corretta.';
+    });
+  }
+
+  function boxFinale() {
+    var nd = nodo();
     return '' +
-      '<span class="etichetta centro">NODO ' + nd.numero + ' COMPLETATO</span>' +
-      '<div class="riga" style="justify-content:center;gap:16px">' +
-        '<img src="' + nd.custode.sprite + '" alt="' + nd.custode.nome + '" width="96" height="96">' +
-        '<div class="colonna centro" style="align-items:center;gap:6px"><img src="img/icone/frammento.png" alt="" width="64" height="64"><span class="pixel" style="font-size:10px">Frammento<br>di Chiave</span></div>' +
-      '</div>' +
-      '<p class="centro">' + nd.custode.nome + ': «La Trama ti ha riconosciuto, Sintonizzatore. Porta questo Frammento in un altro Nodo.»</p>' +
       '<div class="box colonna" style="gap:8px;border:2px solid var(--verde)">' +
         '<span class="etichetta" style="color:var(--verde)">COORDINATE DEL CONTENITORE' + (nd.prova ? ' DI PROVA' : '') + '</span>' +
         '<span id="coord-finali" style="font-size:26px;letter-spacing:1px">Calcolo in corso...</span>' +
         '<a id="maps-finali" class="bottone" style="display:none;background:var(--verde);color:var(--nero);border:0" target="_blank" rel="noopener" href="#">Apri in Google Maps</a>' +
         '<button id="copia-finali" class="contorno" style="display:none;border-color:var(--verde);color:var(--verde)" data-azione="copia" data-testo="">Copia le coordinate</button>' +
       '</div>' +
+      '<div class="box colonna" style="gap:10px;border:2px dashed var(--giallo)">' +
+        '<span class="etichetta" style="color:var(--giallo)">INDIZI</span>' +
+        '<p style="font-size:20px">Vuoi provare da solo? Gli indizi restano nascosti finché non li apri. Puoi guardarli quando vuoi anche dalla pagina del Santuario.</p>' +
+        '<button id="bottone-testo" class="contorno oro" style="display:none" data-azione="mostra-indizio" data-tipo="testo">Mostra l\'indizio scritto</button>' +
+        '<p id="indizio-testo" style="display:none;font-size:21px"></p>' +
+        '<button id="bottone-foto" class="contorno oro" style="display:none" data-azione="mostra-indizio" data-tipo="foto">Mostra la foto indizio</button>' +
+        '<img id="indizio-foto" alt="Foto indizio" style="display:none;width:100%;border-radius:6px;image-rendering:auto">' +
+        '<p id="nessun-indizio" class="tenue" style="display:none">Questo Nodo non ha indizi.</p>' +
+      '</div>';
+  }
+
+  function decifraByte(frase, iv, byte) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(frase)).then(function (h) {
+      return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']);
+    }).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64(iv) }, k, byte); });
+  }
+
+  function mostraIndizio(tipo) {
+    if (!datiFinali) return;
+    if (tipo === 'testo') {
+      var p = document.getElementById('indizio-testo');
+      p.textContent = datiFinali.indizio;
+      p.style.display = '';
+      document.getElementById('bottone-testo').style.display = 'none';
+      return;
+    }
+    var bf = document.getElementById('bottone-foto');
+    bf.textContent = 'Caricamento della foto...';
+    bf.disabled = true;
+    fetch(datiFinali.foto.file).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      return decifraByte(fraseFinale(), datiFinali.foto.iv, buf);
+    }).then(function (chiaro) {
+      var img = document.getElementById('indizio-foto');
+      img.src = URL.createObjectURL(new Blob([chiaro], { type: datiFinali.foto.tipo || 'image/jpeg' }));
+      img.style.display = '';
+      bf.style.display = 'none';
+    }).catch(function () {
+      bf.textContent = 'Non riesco a caricare la foto. Riprova con la rete.';
+      bf.disabled = false;
+    });
+  }
+
+  function schermataFine() {
+    var nd = nodo();
+    if ((stato.nodiCompletati || []).indexOf(nd.numero) < 0) { vai('avamposto'); return ''; }
+    var codice = N.generaCodice(stato);
+    setTimeout(riempiFinale, 0);
+    return '' +
+      '<span class="etichetta centro">NODO ' + nd.numero + ' COMPLETATO</span>' +
+      '<div class="riga" style="justify-content:center;gap:16px">' +
+        '<img src="' + nd.custode.sprite + '" alt="' + nd.custode.nome + '" width="96" height="96">' +
+        '<div class="colonna centro" style="align-items:center;gap:6px"><img src="img/icone/frammento.png" alt="" width="64" height="64"><span class="pixel" style="font-size:10px">Frammento<br>di Chiave</span></div>' +
+      '</div>' +
+      '<p class="centro">' + nd.custode.nome + ': «La Trama ti ha riconosciuto, ' + esc(nomeGiocatore()) + '. Porta questo Frammento in un altro Nodo.»</p>' +
+      boxFinale() +
+      '<div class="box colonna" style="gap:10px;border:2px solid var(--magenta)">' +
+        '<span class="etichetta" style="color:var(--magenta)">CARTOLINA DI RISONANZA</span>' +
+        '<p style="font-size:20px">Crea un\'immagine con la tua squadra. Se ti va puoi allegarla come foto al tuo log su Geocaching.</p>' +
+        '<button class="contorno" style="border-color:var(--magenta);color:var(--magenta)" data-azione="cartolina">Crea la cartolina</button>' +
+      '</div>' +
       (stato.sigilli.indexOf(nd.numero) < 0 ?
         '<div class="box colonna" style="gap:10px;border:2px solid var(--magenta)">' +
           '<span class="etichetta" style="color:var(--magenta)">PAROLA DI RISONANZA</span>' +
-          '<p>Dentro il coperchio del contenitore è scritta una parola. Scrivila nel Profilo per ricevere un premio speciale e un sigillo.</p>' +
+          '<p>Sul logbook del contenitore è scritta una parola. Scrivila nel Profilo per ricevere un premio speciale e un sigillo.</p>' +
           '<button class="contorno" style="border-color:var(--magenta);color:var(--magenta)" data-azione="vai" data-dove="profilo">Vai al Profilo</button>' +
         '</div>' : '') +
       boxCodice(codice) +
@@ -586,7 +704,7 @@
         '<span class="etichetta" style="color:var(--ciano)">IL TUO CODICE SINTONIZZATORE</span>' +
         '<div class="qr">' + N.qrSvg(codice) + '</div>' +
         '<span class="pixel centro" style="font-size:11px;word-break:break-all;line-height:1.8">' + codice + '</span>' +
-        '<p class="tenue" style="font-size:18px">Contiene i 4 Echi in squadra con il loro livello, i Frammenti, i crediti, gli oggetti principali, i Punti Risonanza e i sigilli. Serve anche per farti sfidare nei Duelli. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
+        '<p class="tenue" style="font-size:18px">Contiene il tuo nome, i 4 Echi in squadra con il loro livello, i Frammenti, i crediti, gli oggetti principali, i Punti Risonanza e i sigilli. Serve anche per farti sfidare nei Duelli. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
         '<button class="primario" data-azione="copia-codice" data-testo="' + codice + '">Copia il codice</button>' +
       '</div>';
   }
@@ -626,6 +744,7 @@
     stato.nodiCompletati = d.nodi;
     stato.frammenti = d.nodi.length;
     stato.punti = d.punti;
+    stato.nome = d.nome || '';
     stato.sigilli = d.sigilli;
     Object.keys(d.zaino).forEach(function (z) { stato.zaino[z] = d.zaino[z]; });
     d.squadra.forEach(function (m) {
@@ -780,8 +899,8 @@
 
   function simulatore() {
     var media = Math.round(stato.squadra.reduce(function (s, m) { return s + m.livello; }, 0) / stato.squadra.length);
-    var ids = [7, 8, 9, 10, 11];
-    var id = ids[Math.floor(Math.random() * ids.length)];
+    // Nel Simulatore compare solo Bombyra, l'Eco più facile da battere.
+    var id = 7;
     battaglia = null;
     if (!viviInSquadra()) { squadraEsausta(); return; }
     var vite = stato.squadra.map(function (m) { return m.vita; });
@@ -1030,11 +1149,12 @@
     });
     var rivale = titolo(d.punti || 0).nome;
     battaglia = N.nuovaBattaglia(stato, {
-      tipo: 'duello', titolo: 'Rivale ' + rivale, sprite: 'img/personaggi/allenatore.png',
+      tipo: 'duello', titolo: d.nome ? d.nome + ' · ' + rivale : 'Rivale ' + rivale, sprite: 'img/personaggi/allenatore.png',
       sfondo: 'img/sfondi/larena_del_flusso.png', ritorno: 'duelli', squadra: mia,
       nemici: d.squadra.map(function (m) { return { id: m.id, livello: equo ? LIVELLO_EQUO : m.livello }; })
     });
     battaglia.modo = modoDuello;
+    battaglia.nomeRivale = d.nome || 'Il tuo rivale';
     battaglia.firma = modoDuello + '|' + firmaSquadra(d.squadra);
     battaglia.stessa = firmaSquadra(d.squadra) === firmaSquadra(stato.squadra);
     pannello = 'mosse';
@@ -1065,7 +1185,7 @@
       salva();
       battaglia = null;
       finestra('<img src="' + N.sprite(b.attivo().id) + '" alt="" width="96" height="96"><span class="titolo" style="color:var(--verde)">Duello vinto!</span>' +
-        '<p>' + esc(b.titolo) + ': «Bella sfida. La prossima volta sarò pronto.»</p><p class="successo">' + esc(righe) + '</p>' + torna);
+        '<p>' + esc(b.nomeRivale || b.titolo) + ': «Bella sfida. La prossima volta sarò pronto.»</p><p class="successo">' + esc(righe) + '</p>' + torna);
       return;
     }
     stato.duelli.persi++;
@@ -1094,6 +1214,10 @@
     }).join('');
     return '' +
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo" style="font-size:12px">Profilo</span></div>' +
+      '<div class="box riga" style="justify-content:space-between;gap:8px">' +
+        '<span class="colonna" style="gap:4px"><span class="etichetta">NOME</span><span class="pixel" style="font-size:14px;word-break:break-all">' + esc(nomeGiocatore()) + '</span></span>' +
+        '<button class="link" data-azione="cambia-nome">Cambia</button>' +
+      '</div>' +
       '<div class="box colonna" style="gap:8px;border:2px solid var(--magenta)">' +
         '<span class="etichetta" style="color:var(--magenta)">TITOLO</span>' +
         '<span class="pixel" style="font-size:15px">' + t.nome + '</span>' +
@@ -1107,11 +1231,12 @@
         voceProfilo(stato.duelli.vinti, 'Duelli vinti') +
         voceProfilo(stato.duelli.persi, 'Duelli persi') +
       '</div>' +
+      '<button class="contorno" style="border-color:var(--magenta);color:var(--magenta)" data-azione="cartolina">Crea la Cartolina di Risonanza</button>' +
       '<span class="etichetta">FRAMMENTI E SIGILLI</span>' +
       '<div class="colonna">' + nodi + '</div>' +
       '<div class="box colonna" style="gap:10px">' +
         '<label for="parola" class="etichetta" style="color:var(--magenta)">PAROLA DI RISONANZA</label>' +
-        '<p style="font-size:19px">La trovi scritta dentro il coperchio del contenitore. Ogni parola dà un sigillo e la prima sblocca un Eco speciale.</p>' +
+        '<p style="font-size:19px">La trovi scritta sul logbook del contenitore. Ogni parola dà un sigillo e la prima sblocca un Eco speciale.</p>' +
         '<input id="parola" type="text" autocomplete="off" spellcheck="false" placeholder="Scrivi la parola">' +
         '<span id="msg-parola" class="errore" style="min-height:22px"></span>' +
         '<button class="primario" style="background:var(--magenta);box-shadow:0 4px 0 #7a1050" data-azione="parola">Fai risuonare</button>' +
@@ -1136,7 +1261,7 @@
     Promise.all(nodi.map(function (nd) { return sha256(nd.sale + 'parola|' + p); })).then(function (hash) {
       var nd = null;
       hash.forEach(function (h, i) { if (h === nodi[i].parola) nd = nodi[i]; });
-      if (!nd) { msg.textContent = 'La parola non risuona. Controlla di averla scritta come nel coperchio.'; return; }
+      if (!nd) { msg.textContent = 'La parola non risuona. Controlla di averla scritta come sul logbook.'; return; }
       if (stato.sigilli.indexOf(nd.numero) >= 0) { msg.textContent = 'Hai già il sigillo di questo Nodo.'; return; }
       stato.sigilli.push(nd.numero);
       var testo = 'Ricevi il sigillo del Nodo ' + nd.numero + '.';
@@ -1269,6 +1394,110 @@
       '<p class="tenue centro" style="font-size:18px">Neoria è gratuita e non ha pubblicità.</p>';
   }
 
+  // ---------- Nome e Cartolina di Risonanza ----------
+
+  function chiediNome() {
+    finestra('<span class="titolo" style="font-size:12px">Cambia nome</span>' +
+      '<div class="colonna" style="align-self:stretch;text-align:left"><label for="nuovo-nome" class="etichetta">IL TUO NOME</label>' +
+      '<input id="nuovo-nome" type="text" maxlength="16" spellcheck="false" value="' + esc(stato.nome || '') + '">' +
+      '<span id="msg-nuovo-nome" class="errore" style="min-height:22px"></span>' +
+      '<span class="tenue" style="font-size:18px">Al massimo 16 caratteri tra lettere, numeri, spazi e trattini.</span></div>' +
+      '<button class="primario" data-azione="salva-nome">Salva</button>' +
+      '<button class="contorno" data-azione="chiudi">Annulla</button>');
+  }
+
+  function caricaImmagine(src) {
+    return new Promise(function (ok) {
+      var i = new Image();
+      i.onload = function () { ok(i); };
+      i.onerror = function () { ok(null); };
+      i.src = src;
+    });
+  }
+
+  function disegnaCartolina() {
+    var nd = nodo();
+    var W = 480, H = 320, S = 2;
+    var tela = document.createElement('canvas');
+    tela.width = W * S; tela.height = H * S;
+    var x = tela.getContext('2d');
+    x.scale(S, S);
+    x.imageSmoothingEnabled = false;
+    var fonti = document.fonts ? Promise.all([document.fonts.load('12px "Press Start 2P"'), document.fonts.load('22px VT323')]).catch(function () {}) : Promise.resolve();
+    var fatto = stato.nodiCompletati.indexOf(nd.numero) >= 0;
+    var sigillo = stato.sigilli.indexOf(nd.numero) >= 0;
+    var fonti_img = [nd.santuario.sfondo, 'img/icone/frammento.png', 'img/icone/sigillo.png'].concat(stato.squadra.map(function (m) { return N.sprite(m.id); }));
+    return fonti.then(function () { return Promise.all(fonti_img.map(caricaImmagine)); }).then(function (im) {
+      var sf = im[0];
+      x.fillStyle = '#1f1d3a'; x.fillRect(0, 0, W, H);
+      if (sf) { var sc = Math.max(W / sf.width, H / sf.height); x.drawImage(sf, (W - sf.width * sc) / 2, (H - sf.height * sc) / 2, sf.width * sc, sf.height * sc); }
+      x.fillStyle = 'rgba(13,11,26,0.35)'; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(13,11,26,0.88)'; x.fillRect(0, 0, W, 40); x.fillRect(0, H - 104, W, 104);
+      x.strokeStyle = '#ff3fa4'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+      x.strokeStyle = '#2fe0ff'; x.lineWidth = 2; x.strokeRect(9, 9, W - 18, H - 18);
+      x.textBaseline = 'alphabetic';
+      x.fillStyle = '#2fe0ff'; x.font = '9px "Press Start 2P"'; x.textAlign = 'left';
+      x.fillText('NEORIA · CARTOLINA DI RISONANZA', 20, 30);
+      // Squadra
+      var n = stato.squadra.length, lato = 84, passo = 104;
+      var inizio = (W - (n * passo - (passo - lato))) / 2;
+      stato.squadra.forEach(function (m, i) {
+        var img = im[3 + i], px = inizio + i * passo, py = 56;
+        x.fillStyle = 'rgba(13,11,26,0.55)'; x.beginPath(); x.ellipse(px + lato / 2, py + lato - 4, lato / 2.4, 8, 0, 0, Math.PI * 2); x.fill();
+        if (img) x.drawImage(img, px, py, lato, lato);
+        x.font = '20px VT323'; x.textAlign = 'center';
+        [[N.eco(m.id).nome, 18, '#f4f1ff'], ['Lv ' + m.livello, 36, '#ffd23f']].forEach(function (riga) {
+          x.fillStyle = '#0d0b1a'; x.fillText(riga[0], px + lato / 2 + 1, py + lato + riga[1] + 1);
+          x.fillStyle = riga[2]; x.fillText(riga[0], px + lato / 2, py + lato + riga[1]);
+        });
+      });
+      // Giocatore e Nodo
+      var t = titolo(stato.punti).nome;
+      x.textAlign = 'left';
+      x.fillStyle = '#f4f1ff'; x.font = '15px "Press Start 2P"'; x.fillText(nomeGiocatore(), 20, H - 72);
+      x.fillStyle = '#ffd23f'; x.font = '22px VT323'; x.fillText(t + ' · ' + stato.punti + ' Punti Risonanza', 20, H - 48);
+      x.fillStyle = '#b8f6ff'; x.fillText('Nodo ' + nd.numero + ' · ' + nd.nome, 20, H - 26);
+      var oggi = new Date();
+      var data = String(oggi.getDate()).padStart(2, '0') + '/' + String(oggi.getMonth() + 1).padStart(2, '0') + '/' + oggi.getFullYear();
+      x.textAlign = 'right'; x.fillStyle = '#b8f6ff'; x.fillText(data, W - 20, H - 26);
+      if (fatto && im[1]) x.drawImage(im[1], W - 92, H - 92, 32, 32);
+      if (sigillo && im[2]) x.drawImage(im[2], W - 54, H - 92, 32, 32);
+      return tela;
+    });
+  }
+
+  var cartolina = null;
+
+  function mostraCartolina() {
+    finestra('<span class="titolo" style="font-size:12px">Cartolina di Risonanza</span><p>Preparazione della cartolina...</p>');
+    disegnaCartolina().then(function (tela) {
+      tela.toBlob(function (blob) {
+        if (cartolina) URL.revokeObjectURL(cartolina.url);
+        cartolina = { blob: blob, url: URL.createObjectURL(blob) };
+        N.suono('sblocco');
+        finestra('<span class="titolo" style="font-size:12px;color:var(--magenta)">Cartolina di Risonanza</span>' +
+          '<img id="img-cartolina" src="' + cartolina.url + '" alt="Cartolina di Risonanza" style="width:100%;border-radius:4px">' +
+          '<p style="font-size:19px">Salva la cartolina nel telefono. Se ti va puoi allegarla come foto al tuo log su Geocaching. Puoi anche tenere premuto sull\'immagine per salvarla.</p>' +
+          '<button class="primario" data-azione="salva-cartolina">Salva la cartolina</button>' +
+          '<button class="contorno" data-azione="chiudi">Chiudi</button>');
+      }, 'image/png');
+    });
+  }
+
+  function salvaCartolina() {
+    if (!cartolina) return;
+    var nome = 'neoria-cartolina-nodo' + nodo().numero + '.png';
+    var file = null;
+    try { file = new File([cartolina.blob], nome, { type: 'image/png' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Cartolina di Risonanza' }).catch(function () { /* condivisione annullata */ });
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = cartolina.url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
   // ---------- Ricalibra ----------
 
   function chiediRicalibra() {
@@ -1299,7 +1528,7 @@
   function apriScansione(id) {
     var info = infoTappa(id);
     if (info.cercato) return;
-    scansione = { tappa: id, tentativi: 2, provate: [], obiettivo: Math.floor(Math.random() * 9), esito: null, messaggio: 'Il Diapason capta un segnale debole. Tocca la casella dove pensi sia nascosto qualcosa. Hai due tentativi.' };
+    scansione = { tappa: id, tentativi: 2, provate: [], spente: [], obiettivo: Math.floor(Math.random() * 9), esito: null, messaggio: 'Il Diapason capta un segnale debole. Tocca la casella dove pensi sia nascosto qualcosa. Hai due tentativi.' };
     vai('scansione/' + id);
   }
 
@@ -1316,26 +1545,31 @@
     if (i === s.obiettivo) {
       var r = Math.random();
       var t = trovaTappa(s.tappa);
-      if (r < 0.55) {
+      // Quando trovi l'oggetto, 4 volte su 5 è utile e 1 volta su 5 è una cianfrusaglia.
+      if (r < 0.8) {
         var k = t.ricerca.utili[Math.floor(Math.random() * t.ricerca.utili.length)];
         s.esito = { tipo: 'utile', chiave: k };
         stato.zaino[k] = (stato.zaino[k] || 0) + 1;
         s.messaggio = 'Trovato! Nascosto ' + t.ricerca.luogo + ' c\'era un ' + OGGETTI[k].nome + '.';
-      } else if (r < 0.85) {
+      } else {
         var junk = ['scarpone', 'floppy', 'tazza', 'telecomando'];
         var j = junk[Math.floor(Math.random() * junk.length)];
         s.esito = { tipo: 'cianfrusaglia', chiave: j };
         stato.zaino[j] = (stato.zaino[j] || 0) + 1;
         s.messaggio = 'Trovato qualcosa... ' + OGGETTI[j].nome + '. ' + OGGETTI[j].testo + ' Il Negozio potrebbe comprarlo.';
-      } else {
-        s.esito = { tipo: 'niente' };
-        s.messaggio = 'Il segnale era giusto ma qui ci sono solo foglie e un po\' di elettricità statica.';
       }
+      N.suono(s.esito.tipo === 'utile' ? 'sblocco' : 'tocco');
     } else {
       s.tentativi--;
       if (s.tentativi > 0) {
-        s.messaggio = vicino(i, s.obiettivo) ? 'Il Diapason vibra forte. Il segnale è vicino a questa casella.' : 'Il Diapason vibra appena. Il segnale è lontano da questa casella.';
+        // Dopo il primo errore tre caselle vuote si spengono.
+        var vuote = [];
+        for (var c = 0; c < 9; c++) if (c !== s.obiettivo && s.provate.indexOf(c) < 0) vuote.push(c);
+        while (s.spente.length < 3 && vuote.length) s.spente.push(vuote.splice(Math.floor(Math.random() * vuote.length), 1)[0]);
+        s.messaggio = (vicino(i, s.obiettivo) ? 'Il Diapason vibra forte. Il segnale è vicino a questa casella.' : 'Il Diapason vibra appena. Il segnale è lontano da questa casella.') +
+          ' Tre caselle si spengono perché lì non c\'è niente.';
       } else {
+        N.suono('errore');
         s.esito = { tipo: 'mancato' };
         s.messaggio = 'Il segnale si spegne. L\'oggetto era nella casella illuminata.';
       }
@@ -1358,11 +1592,14 @@
       } else if (provata) {
         classe += vicino(i, s.obiettivo) ? ' calda' : ' fredda';
         contenuto = '×';
+      } else if (s.spente.indexOf(i) >= 0) {
+        classe += ' spenta';
+        contenuto = '–';
       } else if (s.esito && s.esito.tipo === 'mancato' && i === s.obiettivo) {
         classe += ' rivelata';
         contenuto = '!';
       }
-      celle += '<button class="' + classe + '" data-azione="scansiona" data-i="' + i + '"' + (s.esito || provata ? ' disabled' : '') + '>' + contenuto + '</button>';
+      celle += '<button class="' + classe + '" data-azione="scansiona" data-i="' + i + '"' + (s.esito || provata || s.spente.indexOf(i) >= 0 ? ' disabled' : '') + '>' + contenuto + '</button>';
     }
     return '' +
       '<div class="riga"><span class="etichetta">SCANSIONE DEL DIAPASON · ' + esc(t.nome).toUpperCase() + '</span></div>' +
@@ -1510,10 +1747,24 @@
       case 'conferma-nuova': avviaPartita(d.nodo); break;
       case 'continua': vai('avamposto'); break;
       case 'intro-avanti':
-        if (passoIntro === 6) break;
+        if (passoIntro === 7) break;
         passoIntro++;
-        if (passoIntro === 6) { stato.introFatta = true; salva(); }
+        if (passoIntro === 7) { stato.introFatta = true; salva(); }
         mostra(); break;
+      case 'intro-nome': {
+        var nome = N.pulisciNome(document.getElementById('nome-giocatore').value);
+        if (!nome) { document.getElementById('msg-nome').textContent = 'Scrivi un nome con almeno una lettera o un numero.'; break; }
+        stato.nome = nome; salva(); passoIntro = 5; mostra(); break;
+      }
+      case 'cambia-nome': chiediNome(); break;
+      case 'salva-nome': {
+        var nuovo = N.pulisciNome(document.getElementById('nuovo-nome').value);
+        if (!nuovo) { document.getElementById('msg-nuovo-nome').textContent = 'Scrivi un nome con almeno una lettera o un numero.'; break; }
+        stato.nome = nuovo; salva(); chiudiFinestra(); mostra(); break;
+      }
+      case 'cartolina': mostraCartolina(); break;
+      case 'salva-cartolina': salvaCartolina(); break;
+      case 'mostra-indizio': mostraIndizio(d.tipo); break;
       case 'intro-salta': passoIntro = 4; mostra(); break;
       case 'intro-scegli': sceltaIniziale = Number(d.i); mostra(); break;
       case 'intro-conferma':
@@ -1521,9 +1772,9 @@
         aggiungiEco(sceltaIniziale + 1, 5);
         [1, 2, 3].forEach(function (id) { if (stato.visti.indexOf(id) < 0) stato.visti.push(id); });
         salva();
-        passoIntro = 5; mostra(); break;
+        passoIntro = 6; mostra(); break;
       case 'ricalibra': chiediRicalibra(); break;
-      case 'santuario-chiuso': avviso('Il Santuario si apre quando hai sbloccato tutte e quattro le tappe.'); break;
+      case 'santuario-chiuso': avviso('Il Diapason svela il Santuario quando hai sbloccato tutte e quattro le tappe.'); break;
       case 'sblocca': sblocca(d.tappa); break;
       case 'cerca': apriScansione(d.tappa); break;
       case 'scansiona': tentaScansione(Number(d.i)); break;
@@ -1570,6 +1821,7 @@
     if (ev.key !== 'Enter') return;
     if (ev.target.id === 'risposta') { var b = document.querySelector('[data-azione="sblocca"]'); if (b) b.click(); }
     if (ev.target.id === 'codice') { var n = document.querySelector('[data-azione="nuova"]'); if (n) n.click(); }
+    if (ev.target.id === 'nome-giocatore') { var ng = document.querySelector('[data-azione="intro-nome"]'); if (ng) ng.click(); }
     if (ev.target.id === 'parola') { var pa = document.querySelector('[data-azione="parola"]'); if (pa) pa.click(); }
   });
 
