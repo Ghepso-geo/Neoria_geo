@@ -21,6 +21,8 @@ NEORIA.MOSSE = {
   spruzzo:   { nome: 'Spruzzo',         elemento: 'Idro',     potenza: 45, testo: "Mossa base dell'Idro" },
   getto:     { nome: 'Getto Profondo',  elemento: 'Idro',     potenza: 75, testo: "Mossa forte dell'Idro" },
   autoriparo: { nome: 'Autoriparo',     elemento: 'Supporto', potenza: 0,  testo: 'Recupera il 30% dei punti vita, una volta per battaglia' },
+  rifrazione: { nome: 'Rifrazione',     elemento: 'Speciale', potenza: 50, testo: 'Luce scomposta che colpisce ogni elemento allo stesso modo' },
+  prisma:     { nome: 'Raggio Prisma',  elemento: 'Speciale', potenza: 80, testo: 'Mossa forte di Iridia' },
   sovraccarico: { nome: 'Sovraccarico', elemento: 'Supporto', potenza: 0,  testo: "Aumenta l'attacco del 30%, una volta per battaglia" }
 };
 
@@ -29,7 +31,7 @@ NEORIA.MOSSE_ELEMENTO = {
   Plasma: ['scintilla', 'vampata'],
   Bio:    ['spora', 'frustata'],
   Idro:   ['spruzzo', 'getto'],
-  Speciale: ['impulso', 'impulso']
+  Speciale: ['rifrazione', 'prisma']
 };
 
 // base = valori base di vita, attacco, difesa e velocità.
@@ -59,7 +61,7 @@ NEORIA.ECHI = [
     descrizione: 'Nuvoletta di vapore che fischia come una teiera.' },
   { id: 12, nome: 'Ignarok',   elemento: 'Plasma', rarita: 'Raro',       profilo: 'potente e lento',  supporto: 'sovraccarico', base: { vita: 58, attacco: 70, difesa: 55, velocita: 28 },
     descrizione: 'Piccolo golem di metallo fuso che brontola quando si raffredda.' },
-  { id: 13, nome: 'Iridia',    elemento: 'Speciale', rarita: 'Speciale', profilo: 'misterioso',       supporto: 'autoriparo',    base: { vita: 50, attacco: 50, difesa: 50, velocita: 50 },
+  { id: 13, nome: 'Iridia',    elemento: 'Speciale', rarita: 'Speciale', profilo: 'misterioso',       supporto: 'autoriparo',    base: { vita: 60, attacco: 65, difesa: 60, velocita: 65 },
     descrizione: 'Prisma vivente che scompone la luce. Si mostra solo a chi trova la Parola di Risonanza.' }
 ];
 

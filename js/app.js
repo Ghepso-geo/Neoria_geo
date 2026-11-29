@@ -1,5 +1,6 @@
 // Neoria · motore di gioco.
-// Schermate: inizio, introduzione, Avamposto, tappe, battaglie, Scansione, Negozio, Santuario, squadra, zaino, Archivio.
+// Schermate: inizio, introduzione, Avamposto, tappe, battaglie, Scansione, Negozio, Santuario, squadra, zaino, Archivio,
+// Duelli di Risonanza e Profilo.
 (function () {
   'use strict';
 
@@ -11,7 +12,18 @@
 
   // ---------- Salvataggio ----------
 
-  var stato = carica();
+  var stato = completaStato(carica());
+
+  // I salvataggi delle versioni precedenti non hanno tutti i campi.
+  function completaStato(s) {
+    if (!s) return s;
+    if (s.punti == null) s.punti = 0;
+    if (!s.sigilli) s.sigilli = [];
+    if (!s.duelli) s.duelli = { vinti: 0, persi: 0 };
+    if (!s.battuti) s.battuti = [];
+    if (!s.nodiCompletati) s.nodiCompletati = [];
+    return s;
+  }
 
   function nuovoStato(nodo) {
     return {
@@ -27,7 +39,11 @@
       tappe: {},
       introFatta: false,
       ricalibraUsata: false,
-      nodiCompletati: []
+      nodiCompletati: [],
+      punti: 0,
+      sigilli: [],
+      duelli: { vinti: 0, persi: 0 },
+      battuti: []
     };
   }
 
@@ -83,6 +99,7 @@
     document.body.appendChild(velo);
   }
   function chiudiFinestra() {
+    fermaScanner();
     var v = document.getElementById('velo');
     if (v) v.remove();
   }
@@ -137,7 +154,7 @@
         (haPartita ? '<button class="contorno pixel" style="font-size:11px" data-azione="continua">Continua</button>' : '') +
         '<div class="griglia-2">' +
           '<button style="min-height:60px" data-azione="vai" data-dove="carica">Carica codice Sintonizzatore</button>' +
-          '<button style="min-height:60px" data-azione="presto" data-testo="I Duelli di Risonanza arriveranno in un prossimo aggiornamento.">Duelli di Risonanza</button>' +
+          '<button style="min-height:60px" data-azione="apri-duelli" data-da="inizio">Duelli di Risonanza</button>' +
         '</div>' +
       '</div>' +
       '<div class="spazio"></div>' +
@@ -269,6 +286,8 @@
           return '<div class="box riga" style="align-items:flex-start;padding:10px 12px"><span class="pixel" style="font-size:12px;color:var(--ciano);padding-top:2px">' + (i + 1) + '</span><span>' + p + '</span></div>';
         }).join('') +
         '<div class="riga" style="align-items:flex-start;border:2px solid var(--verde);border-radius:6px;padding:10px 12px"><img src="img/icone/frammento.png" alt="" width="28" height="28"><span>Alla fine ricevi il Codice Sintonizzatore. Conservalo per portare la squadra in ogni altro Nodo.</span></div>' +
+        '<div class="riga" style="align-items:flex-start;border:2px solid var(--magenta);border-radius:6px;padding:10px 12px"><img src="img/icone/sigillo.png" alt="" width="28" height="28"><span>Dentro il contenitore trovi la Parola di Risonanza. Scrivila nel Profilo per ricevere un premio speciale.</span></div>' +
+        '<div class="box riga" style="align-items:flex-start;padding:10px 12px"><span class="pixel" style="font-size:12px;color:var(--magenta);padding-top:2px">VS</span><span>Nei Duelli di Risonanza sfidi il codice di un amico. I duelli non danno esperienza e non costano nulla. Ogni nuova vittoria dà Punti Risonanza e sblocca titoli nel Profilo.</span></div>' +
       '</div>' +
       '<span class="tenue" style="font-size:19px">Attento alle sconfitte. Ogni sconfitta ti costa il 25% dei crediti e ti riporta all\'Avamposto. Rileggi queste istruzioni quando vuoi dal pulsante Guida dell\'Avamposto.</span>' +
       '<div class="spazio"></div>' +
@@ -281,6 +300,10 @@
     var n = tappeAperte();
     if (n === 0) return 'Raggiungi il Varco e rispondi alla prima domanda. Gli Echi ti stanno aspettando.';
     if (n < 4) return 'Ottimo lavoro. Ti mancano ' + (4 - n) + ' tappe per aprire il Santuario.';
+    if (stato.nodiCompletati.indexOf(nodo().numero) >= 0) {
+      if (stato.sigilli.indexOf(nodo().numero) < 0) return 'Hai completato il Nodo. Dentro il coperchio del contenitore c\'è una Parola di Risonanza. Scrivila nel Profilo.';
+      return 'Il Nodo è completo. Sfida gli altri Sintonizzatori nei Duelli di Risonanza.';
+    }
     return 'Le quattro chiavi risuonano. Il Santuario ti aspetta.';
   }
 
@@ -335,6 +358,10 @@
         '<button data-azione="ricalibra"' + (stato.ricalibraUsata ? ' style="opacity:0.5"' : '') + '>Ricalibra</button>' +
         '<button class="oro" data-azione="vai" data-dove="negozio">Negozio</button>' +
         '<button class="contorno" data-azione="simulatore">Simulatore</button>' +
+      '</div>' +
+      '<div class="griglia-2">' +
+        '<button style="border-color:var(--magenta)" data-azione="apri-duelli" data-da="avamposto">Duelli</button>' +
+        '<button data-azione="vai" data-dove="profilo">Profilo</button>' +
       '</div>';
   }
 
@@ -500,6 +527,12 @@
         '<a id="maps-finali" class="bottone" style="display:none;background:var(--verde);color:var(--nero);border:0" target="_blank" rel="noopener" href="#">Apri in Google Maps</a>' +
         '<button id="copia-finali" class="contorno" style="display:none;border-color:var(--verde);color:var(--verde)" data-azione="copia" data-testo="">Copia le coordinate</button>' +
       '</div>' +
+      (stato.sigilli.indexOf(nd.numero) < 0 ?
+        '<div class="box colonna" style="gap:10px;border:2px solid var(--magenta)">' +
+          '<span class="etichetta" style="color:var(--magenta)">PAROLA DI RISONANZA</span>' +
+          '<p>Dentro il coperchio del contenitore è scritta una parola. Scrivila nel Profilo per ricevere un premio speciale e un sigillo.</p>' +
+          '<button class="contorno" style="border-color:var(--magenta);color:var(--magenta)" data-azione="vai" data-dove="profilo">Vai al Profilo</button>' +
+        '</div>' : '') +
       boxCodice(codice) +
       '<button class="link" data-azione="vai" data-dove="avamposto">Torna all\'Avamposto</button>';
   }
@@ -509,7 +542,7 @@
         '<span class="etichetta" style="color:var(--ciano)">IL TUO CODICE SINTONIZZATORE</span>' +
         '<div class="qr">' + N.qrSvg(codice) + '</div>' +
         '<span class="pixel centro" style="font-size:11px;word-break:break-all;line-height:1.8">' + codice + '</span>' +
-        '<p class="tenue" style="font-size:18px">Contiene i 4 Echi in squadra con il loro livello, i Frammenti, i crediti e gli oggetti principali. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
+        '<p class="tenue" style="font-size:18px">Contiene i 4 Echi in squadra con il loro livello, i Frammenti, i crediti, gli oggetti principali, i Punti Risonanza e i sigilli. Serve anche per farti sfidare nei Duelli. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
         '<button class="primario" data-azione="copia-codice" data-testo="' + codice + '">Copia il codice</button>' +
       '</div>';
   }
@@ -523,7 +556,8 @@
       '<div class="colonna"><label for="codice-nodo" class="etichetta">CODICE DEL NODO</label>' +
       '<input id="codice-nodo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NEO-01-XXXX"></div>' +
       '<div class="colonna"><label for="codice-sint" class="etichetta">CODICE SINTONIZZATORE</label>' +
-      '<input id="codice-sint" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NE1-XXXXX-XXXXX-..."></div>' +
+      '<input id="codice-sint" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NE1-XXXXX-XXXXX-...">' +
+      '<button class="contorno" data-azione="scanner" data-input="codice-sint">Inquadra il QR</button></div>' +
       '<span id="msg-carica" class="errore" style="min-height:22px"></span>' +
       '<button class="primario" data-azione="carica-codice">Carica la squadra</button>' +
       '<p class="tenue" style="font-size:18px">Il codice non contiene l\'esperienza parziale e gli Echi del deposito. Le tappe del nuovo Nodo vanno sbloccate sul posto.</p>';
@@ -547,6 +581,8 @@
     stato.crediti = d.crediti;
     stato.nodiCompletati = d.nodi;
     stato.frammenti = d.nodi.length;
+    stato.punti = d.punti;
+    stato.sigilli = d.sigilli;
     Object.keys(d.zaino).forEach(function (z) { stato.zaino[z] = d.zaino[z]; });
     d.squadra.forEach(function (m) {
       if (stato.visti.indexOf(m.id) < 0) stato.visti.push(m.id);
@@ -723,14 +759,16 @@
     var b = battaglia;
     if (!b) { vai('avamposto'); return ''; }
     var g = b.attivo(), n = b.nemico;
-    var bordo = b.tipo === 'allenatore' ? 'var(--rosso)' : b.tipo === 'simulatore' ? 'var(--viola)' : 'var(--ciano)';
+    var duello = b.tipo === 'duello';
+    var squadraNemica = b.tipo === 'allenatore' || duello;
+    var bordo = b.tipo === 'allenatore' ? 'var(--rosso)' : b.tipo === 'simulatore' ? 'var(--viola)' : duello ? 'var(--magenta)' : 'var(--ciano)';
 
-    var testaAllenatore = b.tipo === 'allenatore' ?
-      '<div class="riga" style="position:absolute;top:10px;left:10px;right:10px;gap:10px;background:#0d0b1ae6;border:2px solid var(--rosso);border-radius:4px;padding:4px 8px">' +
+    var testaAllenatore = squadraNemica ?
+      '<div class="riga" style="position:absolute;top:10px;left:10px;right:10px;gap:10px;background:#0d0b1ae6;border:2px solid ' + bordo + ';border-radius:4px;padding:4px 8px">' +
         '<img src="' + b.sprite + '" alt="" width="36" height="36"><span style="flex-grow:1;font-size:20px">' + esc(b.titolo) + '</span>' +
-        b.nemici.map(function (x, i) { return '<span style="width:10px;height:10px;border-radius:5px;background:' + (i < b.indiceNemico || (i === b.indiceNemico && n.vita <= 0) ? 'var(--viola-scuro)' : 'var(--rosso)') + '"></span>'; }).join('') +
+        b.nemici.map(function (x, i) { return '<span style="width:10px;height:10px;border-radius:5px;background:' + (i < b.indiceNemico || (i === b.indiceNemico && n.vita <= 0) ? 'var(--viola-scuro)' : bordo) + '"></span>'; }).join('') +
       '</div>' : '';
-    var topNemico = b.tipo === 'allenatore' ? 66 : 12;
+    var topNemico = squadraNemica ? 66 : 12;
 
     var arena = '' +
       '<div class="arena" style="background-image:url(\'' + b.sfondo + '\')">' + testaAllenatore +
@@ -781,10 +819,11 @@
         comandi = '<div class="griglia-2">' + mosse + '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(' + (selv ? 4 : b.tipo === 'simulatore' ? 3 : 2) + ',minmax(0,1fr));gap:8px">' +
             '<button data-azione="b-pannello" data-p="cambia">Cambia</button>' +
-            '<button data-azione="b-pannello" data-p="zaino">Zaino</button>' +
+            (duello ? '' : '<button data-azione="b-pannello" data-p="zaino">Zaino</button>') +
             (selv ? '<button class="contorno riga" style="gap:2px" data-azione="b-cristallo"' + (stato.zaino.cristallo > 0 ? '' : ' disabled') + '><img src="img/icone/cristallo.png" alt="Cristallo" width="20" height="20">×' + (stato.zaino.cristallo || 0) + '</button>' : '') +
-            (b.tipo !== 'allenatore' ? '<button data-azione="b-fuga">' + (selv ? 'Fuggi' : 'Esci') + '</button>' : '') +
+            (b.tipo !== 'allenatore' ? '<button data-azione="b-fuga">' + (selv ? 'Fuggi' : duello ? 'Arrenditi' : 'Esci') + '</button>' : '') +
           '</div>' +
+          (duello ? '<p class="tenue" style="font-size:18px">Duello ' + (b.modo === 'equo' ? 'equo' : 'libero') + '. Nei duelli non si usano oggetti e non si cattura.</p>' : '') +
           (b.tipo === 'allenatore' ? '<p class="tenue" style="font-size:18px">Contro un allenatore non puoi catturare Echi né fuggire.</p>' : '') +
           (selv && b.tentativi ? '<p class="tenue" style="font-size:18px">Tentativi di cattura ' + b.tentativi + ' di 3.</p>' : '');
       }
@@ -810,6 +849,8 @@
     var ritorno = b.ritorno;
     var bottoni = '<button class="primario" data-azione="b-esci">' + (ritorno === 'avamposto' ? 'Torna all\'Avamposto' : 'Torna alla tappa') + '</button>';
     var esploraAncora = b.tipo === 'selvatico' ? '<button class="contorno" data-azione="b-ancora">Esplora ancora</button>' : '';
+
+    if (b.tipo === 'duello') { fineDuello(b); return; }
 
     if (b.tipo === 'simulatore' && b.viteIniziali) {
       stato.squadra.forEach(function (m, i) { if (b.viteIniziali[i] != null) m.vita = Math.min(b.viteIniziali[i], N.statistiche(m.id, m.livello).vita); });
@@ -860,6 +901,273 @@
     salva();
     var testo = b.fine === 'fuggito' ? b.nemico.nome + ' è fuggito.' : 'Sei uscito dalla battaglia.';
     finestra('<span class="titolo">Fine dell\'incontro</span><p>' + esc(testo) + '</p>' + esploraAncora + bottoni);
+  }
+
+  // ---------- Duelli di Risonanza ----------
+
+  var TITOLI = [
+    { nome: 'Novizio', punti: 0 },
+    { nome: 'Sintonizzatore', punti: 30 },
+    { nome: 'Veterano', punti: 100 },
+    { nome: 'Maestro della Trama', punti: 250 }
+  ];
+  var PUNTI_DUELLO = { libero: 10, equo: 15 };
+  var LIVELLO_EQUO = 30;
+
+  function titolo(punti) {
+    var t = TITOLI[0];
+    TITOLI.forEach(function (x) { if (punti >= x.punti) t = x; });
+    return t;
+  }
+
+  var ritornoDuelli = 'inizio';
+  var modoDuello = 'libero';
+
+  function schermataDuelli() {
+    var indietro = '<div class="riga"><button class="indietro" data-azione="vai" data-dove="' + ritornoDuelli + '" aria-label="Indietro">‹</button><span class="titolo" style="font-size:12px">Duelli di Risonanza</span></div>';
+    if (!stato || !stato.introFatta) {
+      return indietro +
+        '<p>Per sfidare un altro Sintonizzatore ti serve una squadra. Inizia una partita in un Nodo oppure carica il tuo Codice Sintonizzatore.</p>' +
+        '<button class="primario" data-azione="vai" data-dove="inizio">Torna all\'inizio</button>' +
+        '<button class="contorno" data-azione="vai" data-dove="carica">Carica codice Sintonizzatore</button>';
+    }
+    return indietro +
+      '<p>Sfida la squadra di un amico con il suo Codice Sintonizzatore. Il computer guida gli Echi del tuo avversario. I duelli non danno esperienza, non usano oggetti e non costano nulla.</p>' +
+      '<div class="box colonna" style="gap:8px">' +
+        '<span class="etichetta">LA TUA SQUADRA · ' + esc(titolo(stato.punti).nome.toUpperCase()) + '</span>' +
+        '<div class="riga" style="gap:6px;justify-content:space-around">' + stato.squadra.map(function (m) {
+          return '<span class="colonna centro" style="align-items:center;gap:0;font-size:18px"><img src="' + N.sprite(m.id) + '" alt="" width="56" height="56">Lv ' + m.livello + '</span>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="colonna"><label for="codice-duello" class="etichetta">CODICE DEL TUO AVVERSARIO</label>' +
+        '<input id="codice-duello" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NE1-XXXXX-XXXXX-...">' +
+        '<button class="contorno" data-azione="scanner" data-input="codice-duello">Inquadra il QR</button></div>' +
+      '<span class="etichetta">MODALITÀ</span>' +
+      '<div class="griglia-2">' +
+        bottoneModo('libero', 'Libero', 'Livelli veri') +
+        bottoneModo('equo', 'Equo', 'Tutti al livello ' + LIVELLO_EQUO) +
+      '</div>' +
+      '<p class="tenue" style="font-size:18px">Nel duello equo conta solo la strategia. Ogni nuova vittoria vale ' + PUNTI_DUELLO.libero + ' Punti Risonanza in modalità libera e ' + PUNTI_DUELLO.equo + ' in modalità equa. Battere di nuovo la stessa squadra non dà altri punti.</p>' +
+      '<span id="msg-duello" class="errore" style="min-height:22px"></span>' +
+      '<button class="primario" style="background:var(--magenta);box-shadow:0 4px 0 #7a1050" data-azione="duello">Inizia il duello</button>' +
+      '<button class="link" data-azione="codice-riserva">Mostra il mio codice per farmi sfidare</button>';
+  }
+
+  function bottoneModo(k, nome, testo) {
+    return '<button class="modo' + (modoDuello === k ? ' scelto' : '') + '" data-azione="modo-duello" data-k="' + k + '"><span class="colonna" style="gap:2px"><span>' + nome + '</span><small class="tenue" style="font-size:17px">' + testo + '</small></span></button>';
+  }
+
+  function firmaSquadra(squadra) {
+    return squadra.map(function (m) { return m.id + ':' + m.livello; }).join(',');
+  }
+
+  function avviaDuello() {
+    var msg = document.getElementById('msg-duello');
+    var testo = document.getElementById('codice-duello').value;
+    if (!testo.trim()) { msg.textContent = 'Scrivi il codice del tuo avversario oppure inquadra il suo QR.'; return; }
+    var d = N.leggiCodice(testo);
+    if (d.errore) { msg.textContent = d.errore; return; }
+    var equo = modoDuello === 'equo';
+    var mia = stato.squadra.map(function (m) {
+      var lv = equo ? LIVELLO_EQUO : m.livello;
+      return { id: m.id, livello: lv, esp: 0, vita: N.statistiche(m.id, lv).vita };
+    });
+    var rivale = titolo(d.punti || 0).nome;
+    battaglia = N.nuovaBattaglia(stato, {
+      tipo: 'duello', titolo: 'Rivale ' + rivale, sprite: 'img/personaggi/allenatore.png',
+      sfondo: 'img/sfondi/larena_del_flusso.png', ritorno: 'duelli', squadra: mia,
+      nemici: d.squadra.map(function (m) { return { id: m.id, livello: equo ? LIVELLO_EQUO : m.livello }; })
+    });
+    battaglia.modo = modoDuello;
+    battaglia.firma = modoDuello + '|' + firmaSquadra(d.squadra);
+    battaglia.stessa = firmaSquadra(d.squadra) === firmaSquadra(stato.squadra);
+    pannello = 'mosse';
+    oggettoScelto = null;
+    salva();
+    vai('battaglia');
+  }
+
+  function fineDuello(b) {
+    var torna = '<button class="primario" data-azione="vai" data-dove="duelli">Torna ai Duelli</button>';
+    if (b.fine === 'vittoria') {
+      stato.duelli.vinti++;
+      var righe;
+      if (b.stessa) {
+        righe = 'Hai sfidato una squadra uguale alla tua. La vittoria conta ma non dà Punti Risonanza.';
+      } else if (stato.battuti.indexOf(b.firma) >= 0) {
+        righe = 'Avevi già battuto questa squadra in questa modalità. La vittoria conta ma non dà nuovi punti.';
+      } else {
+        var prima = titolo(stato.punti).nome;
+        var guadagno = PUNTI_DUELLO[b.modo];
+        stato.punti += guadagno;
+        stato.battuti.push(b.firma);
+        if (stato.battuti.length > 300) stato.battuti.shift();
+        righe = 'Ricevi ' + guadagno + ' Punti Risonanza. Ora ne hai ' + stato.punti + '.';
+        var dopo = titolo(stato.punti).nome;
+        if (dopo !== prima) righe += ' Nuovo titolo sbloccato: ' + dopo + '!';
+      }
+      salva();
+      battaglia = null;
+      finestra('<img src="' + N.sprite(b.attivo().id) + '" alt="" width="96" height="96"><span class="titolo" style="color:var(--verde)">Duello vinto!</span>' +
+        '<p>' + esc(b.titolo) + ': «Bella sfida. La prossima volta sarò pronto.»</p><p class="successo">' + esc(righe) + '</p>' + torna);
+      return;
+    }
+    stato.duelli.persi++;
+    salva();
+    battaglia = null;
+    finestra('<img src="img/personaggi/allenatore.png" alt="" width="96" height="96"><span class="titolo" style="color:var(--arancio)">Duello perso</span>' +
+      '<p>' + (b.fine === 'resa' ? 'Ti sei arreso.' : 'La squadra avversaria ha vinto.') + ' Nei Duelli di Risonanza non perdi crediti e i tuoi Echi restano come prima.</p>' + torna);
+  }
+
+  // ---------- Profilo e Parola di Risonanza ----------
+
+  function schermataProfilo() {
+    var t = titolo(stato.punti);
+    var i = TITOLI.indexOf(t);
+    var prossimo = TITOLI[i + 1];
+    var perc = prossimo ? Math.round((stato.punti - t.punti) / (prossimo.punti - t.punti) * 100) : 100;
+    var nodi = Object.keys(N.NODI).sort().map(function (k) {
+      var nd = N.NODI[k];
+      var fatto = stato.nodiCompletati.indexOf(nd.numero) >= 0;
+      var sig = stato.sigilli.indexOf(nd.numero) >= 0;
+      return '<div class="box riga" style="gap:10px">' +
+        '<span class="colonna" style="flex-grow:1;gap:2px"><span class="etichetta">NODO ' + nd.numero + '</span><span>' + esc(nd.nome) + '</span></span>' +
+        '<img src="img/icone/frammento.png" alt="Frammento" width="32" height="32" style="opacity:' + (fatto ? 1 : 0.2) + '">' +
+        '<img src="img/icone/sigillo.png" alt="Sigillo" width="32" height="32" style="opacity:' + (sig ? 1 : 0.2) + '">' +
+      '</div>';
+    }).join('');
+    return '' +
+      '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo" style="font-size:12px">Profilo</span></div>' +
+      '<div class="box colonna" style="gap:8px;border:2px solid var(--magenta)">' +
+        '<span class="etichetta" style="color:var(--magenta)">TITOLO</span>' +
+        '<span class="pixel" style="font-size:15px">' + t.nome + '</span>' +
+        '<span>' + stato.punti + ' Punti Risonanza</span>' +
+        barra(perc, 'var(--magenta)') +
+        '<span class="tenue" style="font-size:18px">' + (prossimo ? 'Mancano ' + (prossimo.punti - stato.punti) + ' punti per diventare ' + prossimo.nome + '.' : 'Hai raggiunto il titolo più alto.') + '</span>' +
+      '</div>' +
+      '<div class="griglia-2">' +
+        voceProfilo(stato.frammenti, 'Frammenti') +
+        voceProfilo(stato.catturati.length + '/' + N.ECHI.length, 'Echi catturati') +
+        voceProfilo(stato.duelli.vinti, 'Duelli vinti') +
+        voceProfilo(stato.duelli.persi, 'Duelli persi') +
+      '</div>' +
+      '<span class="etichetta">FRAMMENTI E SIGILLI</span>' +
+      '<div class="colonna">' + nodi + '</div>' +
+      '<div class="box colonna" style="gap:10px">' +
+        '<label for="parola" class="etichetta" style="color:var(--magenta)">PAROLA DI RISONANZA</label>' +
+        '<p style="font-size:19px">La trovi scritta dentro il coperchio del contenitore. Ogni parola dà un sigillo e la prima sblocca un Eco speciale.</p>' +
+        '<input id="parola" type="text" autocomplete="off" spellcheck="false" placeholder="Scrivi la parola">' +
+        '<span id="msg-parola" class="errore" style="min-height:22px"></span>' +
+        '<button class="primario" style="background:var(--magenta);box-shadow:0 4px 0 #7a1050" data-azione="parola">Fai risuonare</button>' +
+      '</div>' +
+      '<span class="etichetta">TITOLI</span>' +
+      '<div class="colonna" style="gap:6px">' + TITOLI.map(function (x) {
+        var ok = stato.punti >= x.punti;
+        return '<div class="riga" style="justify-content:space-between;font-size:20px;color:' + (ok ? 'var(--bianco)' : 'var(--viola)') + '"><span>' + (ok ? '★ ' : '☆ ') + x.nome + '</span><span>' + x.punti + ' punti</span></div>';
+      }).join('') + '</div>';
+  }
+
+  function voceProfilo(valore, nome) {
+    return '<div class="box colonna centro" style="gap:2px;align-items:center"><span class="pixel" style="font-size:14px">' + valore + '</span><span class="tenue" style="font-size:18px">' + nome + '</span></div>';
+  }
+
+  function provaParola() {
+    var input = document.getElementById('parola');
+    var msg = document.getElementById('msg-parola');
+    var p = normalizza(input.value);
+    if (!p) { msg.textContent = 'Scrivi la parola che hai trovato nel contenitore.'; return; }
+    var nodi = Object.keys(N.NODI).map(function (k) { return N.NODI[k]; }).filter(function (nd) { return nd.parola; });
+    Promise.all(nodi.map(function (nd) { return sha256(nd.sale + 'parola|' + p); })).then(function (hash) {
+      var nd = null;
+      hash.forEach(function (h, i) { if (h === nodi[i].parola) nd = nodi[i]; });
+      if (!nd) { msg.textContent = 'La parola non risuona. Controlla di averla scritta come nel coperchio.'; return; }
+      if (stato.sigilli.indexOf(nd.numero) >= 0) { msg.textContent = 'Hai già il sigillo di questo Nodo.'; return; }
+      stato.sigilli.push(nd.numero);
+      var testo = 'Ricevi il sigillo del Nodo ' + nd.numero + '.';
+      var img = '<img src="img/icone/sigillo.png" alt="" width="80" height="80">';
+      if (stato.catturati.indexOf(13) < 0) {
+        var media = Math.round(stato.squadra.reduce(function (a, m) { return a + m.livello; }, 0) / stato.squadra.length);
+        var lv = Math.max(5, media);
+        var inSquadra = stato.squadra.length < 4;
+        aggiungiEco(13, lv);
+        img = '<img src="' + N.sprite(13) + '" alt="Iridia" width="120" height="120">';
+        testo = 'La luce si scompone in mille colori. Iridia, l\'Eco speciale, si mostra solo a chi trova la Parola. Iridia arriva al livello ' + lv + (inSquadra ? ' ed entra nella tua squadra.' : ' e va nel deposito dell\'Archivio perché la squadra è piena.') + ' Ricevi anche il sigillo del Nodo ' + nd.numero + '.';
+      }
+      salva();
+      finestra(img + '<span class="titolo" style="color:var(--magenta)">La Parola risuona!</span><p>' + esc(testo) + '</p>' +
+        '<button class="primario" data-azione="vai" data-dove="profilo">Fantastico</button>');
+    });
+  }
+
+  // ---------- Lettura del QR con la fotocamera ----------
+
+  var scanner = null;
+
+  function caricaJsQR() {
+    if (window.jsQR) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = 'js/vendor/jsqr.js';
+      s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+
+  function fermaScanner() {
+    if (!scanner) return;
+    scanner.attivo = false;
+    if (scanner.stream) scanner.stream.getTracks().forEach(function (t) { t.stop(); });
+    scanner = null;
+  }
+
+  function apriScanner(idInput) {
+    finestra('<span class="titolo" style="font-size:12px">Inquadra il QR</span>' +
+      '<div class="scanner"><video id="video-qr" playsinline muted></video></div>' +
+      '<p id="msg-qr" class="tenue">Inquadra il codice QR del Codice Sintonizzatore. Può essere sul telefono di un amico o in una foto.</p>' +
+      '<button class="contorno" data-azione="chiudi">Annulla</button>');
+    var msg = function (t) { var el = document.getElementById('msg-qr'); if (el) { el.textContent = t; el.className = 'errore'; } };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg('Questo browser non può usare la fotocamera. Scrivi il codice a mano.');
+      return;
+    }
+    var mio = { attivo: true, stream: null };
+    scanner = mio;
+    var tela = document.createElement('canvas');
+    var ctx = tela.getContext('2d', { willReadFrequently: true });
+    caricaJsQR().then(function () {
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    }).then(function (stream) {
+      if (!mio.attivo) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      mio.stream = stream;
+      var video = document.getElementById('video-qr');
+      video.srcObject = stream;
+      video.play();
+      var giro = function () {
+        if (!mio.attivo) return;
+        if (video.readyState >= 2 && video.videoWidth) {
+          var scala = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+          tela.width = Math.round(video.videoWidth * scala);
+          tela.height = Math.round(video.videoHeight * scala);
+          ctx.drawImage(video, 0, 0, tela.width, tela.height);
+          var img = ctx.getImageData(0, 0, tela.width, tela.height);
+          var qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+          if (qr && qr.data) {
+            if (/^\s*NE\d/i.test(qr.data)) {
+              var input = document.getElementById(idInput);
+              if (input) input.value = qr.data.trim();
+              chiudiFinestra();
+              avviso('Codice letto. Controlla e conferma.');
+              return;
+            }
+            msg('Questo QR non è un Codice Sintonizzatore di Neoria.');
+          }
+        }
+        requestAnimationFrame(giro);
+      };
+      requestAnimationFrame(giro);
+    }).catch(function () {
+      msg('Non riesco ad aprire la fotocamera. Controlla il permesso nelle impostazioni del browser oppure scrivi il codice a mano.');
+    });
   }
 
   // ---------- Ricalibra ----------
@@ -1063,6 +1371,7 @@
     var dove = parti[0];
 
     if (dove === 'carica') { app.innerHTML = schermataCarica(); window.scrollTo(0, 0); return; }
+    if (dove === 'duelli') { app.innerHTML = schermataDuelli(); window.scrollTo(0, 0); return; }
     if (dove !== 'inizio' && !stato) { location.replace('#/inizio'); return; }
     if (dove !== 'inizio' && dove !== 'intro' && !stato.introFatta) { location.replace('#/intro'); return; }
 
@@ -1080,6 +1389,7 @@
       case 'scansione': html = schermataScansione(parti[1]); break;
       case 'negozio': html = schermataNegozio(); break;
       case 'fine': html = schermataFine(); break;
+      case 'profilo': html = schermataProfilo(); break;
       default: html = schermataInizio();
     }
     if (html === '') return;
@@ -1143,6 +1453,14 @@
       case 'custode': sfidaCustode(); break;
       case 'carica-codice': caricaCodice(false); break;
       case 'carica-conferma': chiudiFinestra(); caricaCodice(true); break;
+      case 'apri-duelli': ritornoDuelli = d.da || 'inizio'; vai('duelli'); break;
+      case 'modo-duello':
+        modoDuello = d.k;
+        document.querySelectorAll('[data-azione="modo-duello"]').forEach(function (x) { x.classList.toggle('scelto', x.dataset.k === modoDuello); });
+        break;
+      case 'duello': avviaDuello(); break;
+      case 'parola': provaParola(); break;
+      case 'scanner': apriScanner(d.input); break;
     }
   });
 
@@ -1150,8 +1468,14 @@
     if (ev.key !== 'Enter') return;
     if (ev.target.id === 'risposta') { var b = document.querySelector('[data-azione="sblocca"]'); if (b) b.click(); }
     if (ev.target.id === 'codice') { var n = document.querySelector('[data-azione="nuova"]'); if (n) n.click(); }
+    if (ev.target.id === 'parola') { var pa = document.querySelector('[data-azione="parola"]'); if (pa) pa.click(); }
   });
 
   window.addEventListener('hashchange', mostra);
   mostra();
+
+  // Copia dell'app nel telefono per giocare anche senza rete.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* non disponibile */ });
+  }
 })();

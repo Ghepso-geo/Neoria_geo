@@ -226,3 +226,11 @@ button.mossa.futura { background: transparent; opacity: 1; }
 .qr { background: #ffffff; border-radius: 6px; padding: 8px; width: 200px; height: 200px; align-self: center; }
 .qr svg { width: 100%; height: 100%; display: block; }
 .finestra .box { align-self: stretch; text-align: left; }
+
+/* Duelli */
+button.modo { min-height: 64px; border-color: var(--viola-scuro); }
+button.modo.scelto { border-color: var(--magenta); background: #2a1030; }
+
+/* Lettore QR */
+.scanner { align-self: stretch; aspect-ratio: 1; overflow: hidden; border: 2px solid var(--ciano); border-radius: 6px; background: #000; }
+.scanner video { width: 100%; height: 100%; object-fit: cover; display: block; }
