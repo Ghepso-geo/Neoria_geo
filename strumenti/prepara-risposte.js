@@ -2,12 +2,17 @@
 // Uso: node strumenti/prepara-risposte.js segreti-nodo01.json
 // Il file dei segreti contiene le risposte in chiaro e NON va mai caricato su GitHub.
 // Il programma stampa i dati da copiare nel file del Nodo: impronte delle varianti,
-// risposta principale cifrata con ogni variante e coordinate finali cifrate.
+// risposta principale cifrata con ogni variante, coordinate del Santuario cifrate con le
+// quattro risposte e dati finali cifrati con tutte e cinque le risposte.
+// La foto indizio viene cifrata e salvata nel percorso indicato in "fotoUscita".
 //
 // Formato del file dei segreti:
 // { "sale": "neoria|01|",
 //   "tappe": [ { "id": "varco", "risposta": "varco", "varianti": ["il varco", "varchi"] } ],
-//   "finale": "N 45° 24.307 E 011° 52.646",
+//   "santuario": { "coordinate": "45.40400, 11.87700", "risposta": "cerchio", "varianti": ["il cerchio"] },
+//   "finale": "45.40512, 11.87744",
+//   "indizio": "Alla base del tronco cavo, dal lato del sentiero.",
+//   "foto": "strumenti/foto-indizio.jpg", "fotoUscita": "img/indizi/nodo01.bin",
 //   "parola": "prisma" }
 'use strict';
 var fs = require('fs');
@@ -30,7 +35,9 @@ async function cifra(chiaveTesto, testo) {
 (async function () {
   var s = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   var principali = [];
-  for (var t of s.tappe) {
+  var punti = s.tappe.slice();
+  if (s.santuario) punti.push(Object.assign({ id: 'santuario' }, s.santuario));
+  for (var t of punti) {
     var principale = normalizza(t.risposta);
     principali.push(principale);
     var tutte = [principale].concat((t.varianti || []).map(normalizza)).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
@@ -42,7 +49,20 @@ async function cifra(chiaveTesto, testo) {
     console.log('// tappa ' + t.id + ' · ' + tutte.length + ' varianti accettate');
     console.log('risposte: [\n  ' + righe.join(',\n  ') + '\n],');
   }
-  var f = await cifra(s.sale + 'finale|' + principali.join('|'), s.finale);
+  if (s.santuario) {
+    var sc = await cifra(s.sale + 'santuario|' + principali.slice(0, s.tappe.length).join('|'), s.santuario.coordinate);
+    console.log("// santuario\ncoordinate: { iv: '" + sc.iv + "', dati: '" + sc.dati + "' },");
+  }
+  var chiaveFinale = s.sale + 'finale|' + principali.join('|');
+  var contenuto = { coordinate: s.finale, indizio: s.indizio || '' };
+  if (s.foto) {
+    var k = await subtle.importKey('raw', await sha(chiaveFinale), 'AES-GCM', false, ['encrypt']);
+    var ivf = webcrypto.getRandomValues(new Uint8Array(12));
+    var cif = await subtle.encrypt({ name: 'AES-GCM', iv: ivf }, k, fs.readFileSync(s.foto));
+    fs.writeFileSync(s.fotoUscita, Buffer.from(cif));
+    contenuto.foto = { file: s.fotoUscita, iv: b64(ivf), tipo: s.foto.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg' };
+  }
+  var f = await cifra(chiaveFinale, JSON.stringify(contenuto));
   console.log("finale: { iv: '" + f.iv + "', dati: '" + f.dati + "' },");
   if (s.parola) console.log("parola: '" + hex(await sha(s.sale + 'parola|' + normalizza(s.parola))) + "',");
 })();

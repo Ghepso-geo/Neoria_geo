@@ -165,7 +165,8 @@
     // Il primo Eco in campo è il primo non esausto.
     var primo = b.squadra.findIndex(function (c) { return c.vita > 0; });
     b.indiceAttivo = primo < 0 ? 0 : primo;
-    if (stato.visti.indexOf(b.nemico.id) < 0) stato.visti.push(b.nemico.id);
+    // Gli Echi del Simulatore non contano come visti nell'Archivio.
+    if (b.tipo !== 'simulatore' && stato.visti.indexOf(b.nemico.id) < 0) stato.visti.push(b.nemico.id);
     if (b.tipo === 'selvatico') b.log = ['Un ' + b.nemico.nome + ' selvatico appare! Cosa farà ' + b.attivo().nome + '?'];
     else if (b.tipo === 'allenatore') b.log = [b.titolo + ' ti sfida! Manda in campo ' + b.nemico.nome + '.'];
     else if (b.tipo === 'duello') b.log = [b.titolo + ' accetta il Duello di Risonanza e manda in campo ' + b.nemico.nome + '.'];
