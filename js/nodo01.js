@@ -26,7 +26,7 @@ NEORIA.NODI['01'] = {
   // Coordinate del contenitore, indizio scritto e foto indizio cifrati con le cinque risposte.
   finale: { iv: '0e0yQrZQIZ+qSr1Y', dati: 'oUYd/ezOiTQflwFCzbBaBtqkiTKDpA1uiE5H7F4QARr5KBQaCytoGd/WexKbXjuSRvCOFFUDoiOFGcmu8e3pFURuznzG+KAmLRD+4ccTai/6hYjHZoZwt8+fDODLdTqyRntIYwxg1SL5+CcfHpT/j5K2Ng==' },
   // Parola di Risonanza scritta sul logbook del contenitore, salvata come impronta.
-  parola: '9dbd0b4e6ca05822410f730e87d911b4899deb7d4c15a2f804a7957dc8290394',
+  parola: '3442ad63f34892c3048677dd3ff5f9938d55ddd8e903947b4e780122eb29d278',
   tappe: [
     {
       id: 'varco',
