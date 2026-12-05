@@ -119,20 +119,20 @@ def pag_avviso():
 
 # ---------- carta finale privata ----------
 def carta(x, y):
-    tess = ''.join('<span style="width:7.2mm;height:8.4mm;border:.4mm solid #2fe0ff;background:#0d0b1a;color:#ffd23f;display:flex;align-items:center;justify-content:center;font-size:8.6pt;box-shadow:.6mm .6mm 0 #ff3fa4" class="px">%s</span>' % c for c in PAROLA)
-    return '''<div class="pz" style="left:%dmm;top:%dmm;width:90mm;height:62mm;background:#1f1d3a;color:#f4f1ff;border:.4mm solid #7a4fd6;padding:3.5mm 4mm">
-  <div style="display:flex;gap:3mm">
-    <img src="%s" style="width:15mm;height:15mm;flex:none">
-    <div><div class="px" style="font-size:4.6pt;color:#2fe0ff;line-height:1.5">DIARIO DI ILDE &middot; VOCE FINALE</div>
-    <div class="vt" style="font-size:11.4pt;line-height:1;margin-top:1.4mm;color:#f4f1ff">Se leggi questa pagina sei arrivato in fondo al Nodo 01. La Custode ha ceduto il Frammento e la Trama ha ripreso a vibrare.</div></div>
+    tess = ''.join('<span style="width:6mm;height:7mm;border:.35mm solid #2fe0ff;background:#0d0b1a;color:#ffd23f;display:flex;align-items:center;justify-content:center;font-size:7.2pt;box-shadow:.5mm .5mm 0 #ff3fa4" class="px">%s</span>' % c for c in PAROLA)
+    return '''<div class="pz" style="left:%dmm;top:%dmm;width:70mm;height:70mm;background:#1f1d3a;color:#f4f1ff;border:.4mm solid #7a4fd6;padding:3mm 3.4mm">
+  <div style="display:flex;gap:2.4mm;align-items:flex-start">
+    <img src="%s" style="width:12mm;height:12mm;flex:none">
+    <div><div class="px" style="font-size:3.9pt;color:#2fe0ff;line-height:1.5">DIARIO DI ILDE &middot; VOCE FINALE</div>
+    <div class="vt" style="font-size:10.8pt;line-height:.95;margin-top:1.2mm">Se leggi questa pagina sei arrivato in fondo al Nodo 01. La Custode ha ceduto il Frammento e la Trama ha ripreso a vibrare.</div></div>
   </div>
-  <div class="vt" style="font-size:11.4pt;line-height:1;margin-top:2mm">Ti lascio un richiamo per un Eco che si mostra solo a chi arriva fin qui. Apri il Profilo dell'app e scrivi la parola qui sotto.</div>
-  <div style="display:flex;justify-content:center;gap:1.2mm;margin-top:2.4mm">%s</div>
-  <div class="vt" style="font-size:10.6pt;line-height:1;margin-top:2.2mm;text-align:center;color:#b8f6ff">Poi rimetti il libro al suo posto, così il prossimo Sintonizzatore arriva fin qui come te. Ilde</div>
+  <div class="vt" style="font-size:10.8pt;line-height:.95;margin-top:1.6mm">Ti lascio un richiamo per un Eco che si mostra solo a chi arriva fin qui. Apri il Profilo dell'app e scrivi la parola qui sotto.</div>
+  <div style="display:flex;justify-content:center;gap:1mm;margin-top:2mm">%s</div>
+  <div class="vt" style="font-size:10.2pt;line-height:.95;margin-top:2mm;text-align:center;color:#b8f6ff">Poi rimetti il libro al suo posto, così il prossimo Sintonizzatore arriva fin qui come te. Ilde</div>
 </div>''' % (x, y, png('img/personaggi/ilde.png'), tess)
 
 def pag_carta():
-    return '''<div class="pag">%s%s<div class="nota" style="left:10mm;top:144mm">Carta finale in due copie. Ritaglia lungo il bordo viola e mettila nell'incavo insieme al registro. Contiene la Parola, quindi non pubblicare questo file.</div></div>''' % (carta(10, 10), carta(10, 78))
+    return '''<div class="pag">%s<div class="nota" style="left:10mm;top:84mm">Carta finale da 7 per 7 cm. Ritaglia lungo il bordo viola e incollala in fondo all'incavo. Contiene la Parola, quindi non pubblicare questo file.</div></div>''' % carta(10, 10)
 
 def render(nome, pagine, cartella):
     html = '<!doctype html><html lang="it"><head><meta charset="utf-8"><style>%s</style></head><body>%s</body></html>' % (CSS, ''.join(pagine))
