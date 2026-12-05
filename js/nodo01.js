@@ -24,7 +24,7 @@ NEORIA.NODI['01'] = {
     diario: { titolo: 'La Custode del Silenzio', testo: 'Vera Lumen è stata la prima Sintonizzatrice. Anni fa è stata lei a insegnarmi ad ascoltare gli Echi. Oggi Vera protegge il Nodo del Silenzio e mette alla prova chiunque cerchi il suo Frammento. Il tuo Frammento ora pulsa piano e indica una direzione lontana. Da qualche parte un altro Nodo ti sta aspettando. Io sarò con te anche là.' }
   },
   // Coordinate del contenitore, indizio scritto e foto indizio cifrati con le cinque risposte.
-  finale: { iv: '0e0yQrZQIZ+qSr1Y', dati: 'oUYd/ezOiTQflwFCzbBaBtqkiTKDpA1uiE5H7F4QARr5KBQaCytoGd/WexKbXjuSRvCOFFUDoiOFGcmu8e3pFURuznzG+KAmLRD+4ccTai/6hYjHZoZwt8+fDODLdTqyRntIYwxg1SL5+CcfHpT/j5K2Ng==' },
+  finale: { iv: 'L/iimmwk/ZNH4JsW', dati: '3JNdrKDm7WswXWn8yVZjVACpc/SMq8uomZPFABmbopvKjH6z1E1vHE8wnnpjmQeb1xTv19gb1237DL3fsqGDBv8CM7hS2pd5sgBcWuN/Ds5Qsdto5KchYMyr7h1ODRiUfOpnzNc1n8p936hVIuSmmjUZ6g==' },
   // Parola di Risonanza scritta sul logbook del contenitore, salvata come impronta.
   parola: '3442ad63f34892c3048677dd3ff5f9938d55ddd8e903947b4e780122eb29d278',
   tappe: [
