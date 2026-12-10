@@ -43,10 +43,33 @@ La Trama collegava ogni città, ogni macchina e ogni persona del pianeta. Un gio
 - La Scansione è un minigioco con griglia 3 per 3. Le cianfrusaglie escono di rado.
 - Il Simulatore mostra solo Bombyra, non dà esperienza e non segna Bombyra come visto.
 - Il gioco chiede il nome del giocatore all'inizio. Il nome entra nei testi, nella Cartolina di Risonanza, nel Codice Sintonizzatore e nei Duelli.
-- Il Codice Sintonizzatore porta squadra, crediti, oggetti, punti, sigilli e nome da un Nodo all'altro. Il codice non salva le tappe, perché ogni Nodo si finisce in giornata.
+- Il Codice Sintonizzatore porta squadra, crediti, oggetti, punti, sigilli, nome e l'elenco degli Echi catturati da un Nodo all'altro. Il codice non salva le tappe, perché ogni Nodo si finisce in giornata. Non salva nemmeno l'esperienza parziale, le mosse e gli Echi del deposito.
 - Duelli di Risonanza tra giocatori in modalità libera o equa, senza esperienza. I punti danno i titoli Novizio, Sintonizzatore, Veterano e Maestro della Trama.
 - Suoni 8 bit generati dall'app, disattivabili. Niente animazioni extra. Niente invito a installare l'app.
 - Schermata Crediti con licenze e invito a contattare Ghepso.
+
+## Archivio degli Echi e traguardi
+
+L'Archivio cresce con ogni Nodo. Il Codice Sintonizzatore versione 4 salva gli Echi catturati in una mappa di bit, quindi chi cambia telefono o gioca un nuovo Nodo ritrova l'Archivio.
+
+- Il codice v4 ha una mappa di 64 Echi, una mappa di 32 Nodi e una di 32 sigilli. Il codice è lungo circa 90 caratteri. I codici v1, v2 e v3 si leggono ancora e in quel caso l'Archivio riparte dai soli Echi della squadra.
+- Servirà una versione 5 per superare i 64 Echi o i 32 Nodi.
+- Ogni Eco ha una categoria ricavata dai dati. Gli iniziali e le evoluzioni non hanno Nodo. Gli Echi selvatici hanno il campo `nodi` con i Nodi dove si incontrano. L'Eco segreto si ottiene con la Parola di Risonanza.
+- Gli Echi di un Nodo si possono avere in più Nodi. Un Eco locale resta quindi un obiettivo per chi gioca quel Nodo.
+- Toccando un Eco nell'Archivio il giocatore legge dove si trova, anche se non l'ha ancora incontrato. Il nome e la descrizione restano nascosti finché non lo vede.
+- I traguardi si ricalcolano dagli Echi catturati e non danno premi salvati. Sono un traguardo per ogni Nodo ("Archivio di Villafranca Padovana"), uno ogni dieci Echi e l'Archivista per chi completa tutto. Quando arriva un nuovo Eco l'Archivista torna da conquistare.
+- Idea rimandata. Una cache bonus con coordinate cifrate dalle Parole di Risonanza di tutti i Nodi, da proporre quando i Nodi saranno almeno tre o quattro e dopo aver chiesto al revisore le regole sulle cache bonus.
+- Idea rimandata. Scambio di Echi tra giocatori con QR, con gli Echi ricevuti distinti da quelli catturati sul posto.
+
+### Echi e Nodi (aggiornare a ogni nuovo Nodo)
+
+| Nodo | Luogo | Echi selvatici |
+| --- | --- | --- |
+| 01 | Villafranca Padovana | Bombyra 7, Lampyra 8, Lacunix 9, Muscora 10, Nebulo 11, Ignarok 12, Radiola 14, Corvix 15, Ranuvox 16, Talpix 17 |
+
+Echi iniziali: Vulpara 1, Testudra 2, Meduna 3. Evoluzioni: Vulparion 4, Testudrax 5, Medunova 6, Alveara 18, Lanternix 19, Tempestra 20. Eco segreto: Iridia 13. Il prossimo numero libero è il 21.
+
+Dopo ogni modifica agli Echi o ai Nodi si lancia `python3 strumenti/verifica-archivio.py`. Il programma segnala numeri doppi, evoluzioni senza antenato, Echi selvatici che non compaiono in nessuna tabella di incontro e immagini mancanti. Con `--aggiorna` registra i nuovi Echi in `strumenti/registro-echi.json` dopo la pubblicazione. Il registro impedisce di cambiare o riusare un numero.
 
 ## Nodo 01
 
@@ -63,6 +86,7 @@ La Trama collegava ogni città, ogni macchina e ogni persona del pianeta. Un gio
 - `strumenti/crea-logbook.py` crea il Registro di Risonanza da stampare in A4, ripiegato a fisarmonica fino a 54 per 50 mm.
 - `strumenti/crea-schermate.py` scatta le schermate dell'app per il listing.
 - `strumenti/crea-immagini-listing.py` crea le immagini da caricare su Geocaching.
+- `strumenti/verifica-archivio.py` controlla Echi, evoluzioni e Nodi. Va lanciato prima di ogni commit che tocca `js/echi.js` o i file dei Nodi.
 
 ## Proposta da approvare · Nodi giocabili in qualsiasi ordine
 
@@ -71,7 +95,7 @@ Ogni giocatore comincia dal Nodo più vicino a casa. Il numero di un Nodo indica
 1. **Ogni Nodo è completo da solo.** Un giocatore nuovo vede l'introduzione e sceglie lo starter nel primo Nodo che gioca, qualunque sia. Chi ha già giocato carica il Codice Sintonizzatore e salta l'introduzione.
 2. **Livelli adattivi.** Ogni Nodo ha livelli di base pensati per un giocatore nuovo. Se la squadra arriva più forte, Echi selvatici, allenatori e Custode salgono al livello medio della squadra. La sfida resta giusta in qualsiasi ordine.
 3. **Storia a episodi.** Ogni Nodo racconta un episodio chiuso con il suo Custode. I Frammenti di Chiave si raccolgono in qualsiasi ordine. Ilde cambia le sue frasi in base a quanti Frammenti possiede il giocatore.
-4. **Echi locali.** Ogni Nodo aggiunge da due a quattro Echi nuovi e un suo Eco segreto. Ghepso tiene il registro degli id per evitare doppioni.
+4. **Echi locali.** Ogni Nodo aggiunge da due a quattro Echi nuovi e un suo Eco segreto. Il registro `strumenti/registro-echi.json` impedisce doppioni e cambi di numero.
 5. **Un finale per chi ne fa tanti.** Quando la serie sarà abbastanza grande, chi raccoglie un certo numero di Frammenti potrà accedere a un Nodo Centrale bonus.
 
 ## Come nasce un nuovo Nodo

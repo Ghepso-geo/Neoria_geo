@@ -2,6 +2,10 @@
 // REGOLA IMPORTANTE: il numero (id) di un Eco non va mai cambiato o riassegnato,
 // perché i Codici Sintonizzatore registrano gli Echi con il loro numero.
 // Un nuovo Eco prende sempre il primo numero libero.
+// Il campo nodi elenca i Nodi dove l'Eco selvatico si incontra (numeri interi).
+// Gli Echi iniziali, le evoluzioni e l'Eco segreto non hanno il campo nodi.
+// Il Codice Sintonizzatore salva gli Echi catturati fino al numero 64.
+// Dopo ogni modifica conviene lanciare strumenti/verifica-archivio.py.
 
 window.NEORIA = window.NEORIA || {};
 
@@ -49,27 +53,27 @@ NEORIA.ECHI = [
     descrizione: 'Tartaruga massiccia con radici luminose che escono dal guscio.' },
   { id: 6,  nome: 'Medunova',  elemento: 'Idro',   rarita: 'Evoluzione', profilo: 'equilibrato e resistente', supporto: 'autoriparo',    base: { vita: 72, attacco: 72, difesa: 72, velocita: 70 },
     descrizione: 'Medusa gigante con tentacoli che scorrono come cascate di dati.' },
-  { id: 7,  nome: 'Bombyra',   elemento: 'Bio',    rarita: 'Comune',     profilo: 'veloce e fragile', supporto: 'sovraccarico', base: { vita: 32, attacco: 40, difesa: 28, velocita: 62 }, evolve: { in: 18, livello: 16 },
+  { id: 7,  nome: 'Bombyra', nodi: [1],   elemento: 'Bio',    rarita: 'Comune',     profilo: 'veloce e fragile', supporto: 'sovraccarico', base: { vita: 32, attacco: 40, difesa: 28, velocita: 62 }, evolve: { in: 18, livello: 16 },
     descrizione: 'Piccolo drone che ronza tra le siepi.' },
-  { id: 8,  nome: 'Lampyra',   elemento: 'Plasma', rarita: 'Comune',     profilo: 'veloce e fragile', supporto: 'sovraccarico', base: { vita: 30, attacco: 42, difesa: 28, velocita: 60 }, evolve: { in: 19, livello: 16 },
+  { id: 8,  nome: 'Lampyra', nodi: [1],   elemento: 'Plasma', rarita: 'Comune',     profilo: 'veloce e fragile', supporto: 'sovraccarico', base: { vita: 30, attacco: 42, difesa: 28, velocita: 60 }, evolve: { in: 19, livello: 16 },
     descrizione: "Lucciola con una lampadina al posto dell'addome." },
-  { id: 9,  nome: 'Lacunix',   elemento: 'Idro',   rarita: 'Comune',     profilo: 'robusto e lento',  supporto: 'autoriparo',    base: { vita: 50, attacco: 38, difesa: 52, velocita: 25 },
+  { id: 9,  nome: 'Lacunix', nodi: [1],   elemento: 'Idro',   rarita: 'Comune',     profilo: 'robusto e lento',  supporto: 'autoriparo',    base: { vita: 50, attacco: 38, difesa: 52, velocita: 25 },
     descrizione: 'Pozzanghera vivente con due occhi a schermo.' },
-  { id: 10, nome: 'Muscora',   elemento: 'Bio',    rarita: 'Non comune', profilo: 'robusto',          supporto: 'autoriparo',    base: { vita: 52, attacco: 45, difesa: 55, velocita: 32 },
+  { id: 10, nome: 'Muscora', nodi: [1],   elemento: 'Bio',    rarita: 'Non comune', profilo: 'robusto',          supporto: 'autoriparo',    base: { vita: 52, attacco: 45, difesa: 55, velocita: 32 },
     descrizione: 'Robottino abbandonato e coperto di muschio.' },
-  { id: 11, nome: 'Nebulo',    elemento: 'Idro',   rarita: 'Non comune', profilo: 'equilibrato',      supporto: 'autoriparo',    base: { vita: 45, attacco: 48, difesa: 45, velocita: 48 }, evolve: { in: 20, livello: 18 },
+  { id: 11, nome: 'Nebulo', nodi: [1],    elemento: 'Idro',   rarita: 'Non comune', profilo: 'equilibrato',      supporto: 'autoriparo',    base: { vita: 45, attacco: 48, difesa: 45, velocita: 48 }, evolve: { in: 20, livello: 18 },
     descrizione: 'Nuvoletta di vapore che fischia come una teiera.' },
-  { id: 12, nome: 'Ignarok',   elemento: 'Plasma', rarita: 'Raro',       profilo: 'potente e lento',  supporto: 'sovraccarico', base: { vita: 58, attacco: 70, difesa: 55, velocita: 28 },
+  { id: 12, nome: 'Ignarok', nodi: [1],   elemento: 'Plasma', rarita: 'Raro',       profilo: 'potente e lento',  supporto: 'sovraccarico', base: { vita: 58, attacco: 70, difesa: 55, velocita: 28 },
     descrizione: 'Piccolo golem di metallo fuso che brontola quando si raffredda.' },
   { id: 13, nome: 'Iridia',    elemento: 'Speciale', rarita: 'Speciale', profilo: 'misterioso',       supporto: 'autoriparo',    base: { vita: 60, attacco: 65, difesa: 60, velocita: 65 },
     descrizione: 'Prisma vivente che scompone la luce. Si mostra solo a chi trova la Parola di Risonanza.' },
-  { id: 14, nome: 'Radiola',   elemento: 'Bio',    rarita: 'Non comune', profilo: 'difensivo e paziente', supporto: 'autoriparo',  base: { vita: 50, attacco: 42, difesa: 50, velocita: 36 },
+  { id: 14, nome: 'Radiola', nodi: [1],   elemento: 'Bio',    rarita: 'Non comune', profilo: 'difensivo e paziente', supporto: 'autoriparo',  base: { vita: 50, attacco: 42, difesa: 50, velocita: 36 },
     descrizione: "Fungo con un'antenna radio sul cappello. Le sue spore gracchiano come una vecchia radio." },
-  { id: 15, nome: 'Corvix',    elemento: 'Plasma', rarita: 'Non comune', profilo: 'veloce e aggressivo',  supporto: 'sovraccarico', base: { vita: 44, attacco: 54, difesa: 34, velocita: 64 },
+  { id: 15, nome: 'Corvix', nodi: [1],    elemento: 'Plasma', rarita: 'Non comune', profilo: 'veloce e aggressivo',  supporto: 'sovraccarico', base: { vita: 44, attacco: 54, difesa: 34, velocita: 64 },
     descrizione: 'Corvo di cavi neri con gli occhi accesi. Questo ladro ruba tutto ciò che luccica.' },
-  { id: 16, nome: 'Ranuvox',   elemento: 'Idro',   rarita: 'Comune',     profilo: 'equilibrato',          supporto: 'autoriparo',   base: { vita: 46, attacco: 44, difesa: 42, velocita: 44 },
+  { id: 16, nome: 'Ranuvox', nodi: [1],   elemento: 'Idro',   rarita: 'Comune',     profilo: 'equilibrato',          supporto: 'autoriparo',   base: { vita: 46, attacco: 44, difesa: 42, velocita: 44 },
     descrizione: "Rana con una gola che si gonfia come un altoparlante. Il suo gracidio fa vibrare l'acqua." },
-  { id: 17, nome: 'Talpix',    elemento: 'Bio',    rarita: 'Raro',       profilo: 'potente e robusto',    supporto: 'sovraccarico', base: { vita: 56, attacco: 62, difesa: 60, velocita: 24 },
+  { id: 17, nome: 'Talpix', nodi: [1],    elemento: 'Bio',    rarita: 'Raro',       profilo: 'potente e robusto',    supporto: 'sovraccarico', base: { vita: 56, attacco: 62, difesa: 60, velocita: 24 },
     descrizione: 'Talpa con un casco da minatore e un trapano al posto del naso. Scava gallerie tra i vecchi cavi.' },
   { id: 18, nome: 'Alveara',   elemento: 'Bio',    rarita: 'Evoluzione', profilo: 'molto veloce',         supporto: 'sovraccarico', base: { vita: 60, attacco: 66, difesa: 52, velocita: 82 },
     descrizione: "Alveare volante di droni ronzanti. Ogni drone obbedisce a un'unica regina di luce." },
@@ -81,6 +85,40 @@ NEORIA.ECHI = [
 
 NEORIA.eco = function (id) {
   return NEORIA.ECHI.find(function (e) { return e.id === id; });
+};
+
+// Categoria di un Eco, ricavata dai dati: iniziale, evoluzione, segreto o selvatico.
+NEORIA.categoria = function (e) {
+  if (e.rarita === 'Iniziale') return 'iniziale';
+  if (e.rarita === 'Evoluzione') return 'evoluzione';
+  if (e.rarita === 'Speciale') return 'segreto';
+  return 'selvatico';
+};
+
+// Echi selvatici che si incontrano in un Nodo (numero intero).
+NEORIA.echiDelNodo = function (n) {
+  return NEORIA.ECHI.filter(function (e) { return e.nodi && e.nodi.indexOf(n) >= 0; });
+};
+
+// Traguardi dell'Archivio. Si calcolano ogni volta dagli Echi catturati.
+// Non danno premi salvati, quindi non si possono riscuotere due volte.
+NEORIA.traguardi = function (catturati) {
+  var out = [];
+  var presi = function (e) { return catturati.indexOf(e.id) >= 0; };
+  Object.keys(NEORIA.NODI || {}).sort().forEach(function (k) {
+    var nd = NEORIA.NODI[k];
+    var echi = NEORIA.echiDelNodo(parseInt(nd.numero, 10));
+    if (!echi.length) return;
+    var n = echi.filter(presi).length;
+    out.push({ id: 'nodo' + nd.numero, nome: 'Archivio di ' + (nd.luogo || nd.nome), testo: 'Cattura tutti gli Echi selvatici del Nodo ' + nd.numero + '.', attuale: n, totale: echi.length, fatto: n === echi.length });
+  });
+  var tot = NEORIA.ECHI.length;
+  var n = NEORIA.ECHI.filter(presi).length;
+  for (var soglia = 10; soglia < tot; soglia += 10) {
+    out.push({ id: 'echi' + soglia, nome: soglia + ' Echi', testo: 'Cattura ' + soglia + ' Echi diversi.', attuale: Math.min(n, soglia), totale: soglia, fatto: n >= soglia });
+  }
+  out.push({ id: 'completo', nome: 'Archivista', testo: 'Completa tutto l\'Archivio. Quando arriva un nuovo Eco, l\'Archivio torna da completare.', attuale: n, totale: tot, fatto: n === tot });
+  return out;
 };
 
 NEORIA.sprite = function (id) {

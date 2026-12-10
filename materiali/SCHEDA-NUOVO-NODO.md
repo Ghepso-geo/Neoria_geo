@@ -43,3 +43,7 @@ Per ogni tappa scrivi queste informazioni.
 ## Idee per la storia
 
 Il proprietario può proporre un tema per il Custode, per gli Echi locali o per i nomi delle tappe. Ghepso adatta le idee alla storia di Neoria.
+
+## Echi del Nodo
+
+Ogni Nodo porta da due a quattro Echi nuovi che si incontrano solo nelle sue tappe. Chi vuole completare l'Archivio deve giocare tutti i Nodi. Il proprietario può suggerire animali, piante o oggetti tipici del suo territorio come ispirazione. Ghepso decide nomi, elementi e numeri e controlla il catalogo con `strumenti/verifica-archivio.py`.

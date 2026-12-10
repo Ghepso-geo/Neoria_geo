@@ -30,7 +30,8 @@ I primi cinque blocchi sono pronti e comprendono queste parti.
 - Cartolina di Risonanza da salvare e allegare al log.
 - Suoni a 8 bit generati dal codice, con pulsante per spegnerli, e schermata Crediti.
 - Coordinate del contenitore cifrate con le cinque risposte.
-- Codice Sintonizzatore con QR, codice di riserva e caricamento su un altro telefono.
+- Codice Sintonizzatore con QR, codice di riserva e caricamento su un altro telefono. Il codice porta anche l'elenco degli Echi catturati.
+- Archivio con scheda per ogni Eco, indicazione di dove si trova e traguardi per Nodo e per numero di Echi.
 - Duelli di Risonanza contro il codice di un amico, in modalità libera o equa al livello 30.
 - Lettura del codice QR con la fotocamera del telefono.
 - Profilo con Punti Risonanza, titoli, Frammenti e sigilli.
@@ -48,12 +49,13 @@ Il Nodo 01 si trova a Villafranca Padovana. Il codice del Nodo è scritto nella 
 - `js/echi.js` contiene il catalogo degli Echi. Il numero di un Eco non va mai cambiato.
 - `js/nodo01.js` contiene tappe, domande e risposte del Nodo 01. Le risposte sono salvate come impronta e mai in chiaro.
 - `js/battaglia.js` contiene le regole di battaglia, cattura ed esperienza.
-- `js/codice.js` crea e legge il Codice Sintonizzatore.
+- `js/codice.js` crea e legge il Codice Sintonizzatore. Legge anche i codici delle versioni 1, 2 e 3.
 - `js/vendor/qrcode.js` disegna i codici QR ed è una libreria libera con licenza MIT.
 - `js/vendor/jsqr.js` legge i codici QR dalla fotocamera ed è una libreria libera con licenza Apache 2.0.
 - `sw.js` salva una copia dell'app nel telefono per giocare senza rete. Quando si aggiungono file conviene aggiornare la sua lista e il numero della versione.
 - `manifest.webmanifest` permette di installare l'app sulla schermata Home.
 - `js/app.js` contiene le schermate e il salvataggio.
+- `strumenti/verifica-archivio.py` controlla il catalogo degli Echi e dei Nodi. `strumenti/registro-echi.json` ricorda i numeri già assegnati.
 - `strumenti/prepara-risposte.js` trasforma risposte, varianti, coordinate, indizi e parola in dati cifrati. Il file dei segreti con le risposte in chiaro non va mai caricato su GitHub.
 - `img/indizi/` contiene le foto indizio cifrate.
 - `js/suoni.js` genera i suoni.

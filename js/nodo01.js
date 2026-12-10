@@ -10,6 +10,7 @@ NEORIA.NODI = NEORIA.NODI || {};
 NEORIA.NODI['01'] = {
   numero: '01',
   nome: 'Il Nodo del Silenzio',
+  luogo: 'Villafranca Padovana',
   codici: ['NEO01GCC1045'],
   sale: 'neoria|01|',
   prova: false,

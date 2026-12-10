@@ -723,7 +723,7 @@
         '<span class="etichetta" style="color:var(--ciano)">IL TUO CODICE SINTONIZZATORE</span>' +
         '<div class="qr">' + N.qrSvg(codice) + '</div>' +
         '<span class="pixel centro" style="font-size:11px;word-break:break-all;line-height:1.8">' + codice + '</span>' +
-        '<p class="tenue" style="font-size:18px">Contiene il tuo nome, i 4 Echi in squadra con il loro livello, i Frammenti, i crediti, gli oggetti principali, i Punti Risonanza e i sigilli. Serve anche per farti sfidare nei Duelli. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
+        '<p class="tenue" style="font-size:18px">Contiene il tuo nome, i 4 Echi in squadra con il loro livello, i Frammenti, i crediti, gli oggetti principali, i Punti Risonanza, i sigilli e l\'elenco degli Echi catturati. Serve anche per farti sfidare nei Duelli. Fotografalo o copialo per continuare in un altro Nodo o su un altro telefono.</p>' +
         '<button class="primario" data-azione="copia-codice" data-testo="' + codice + '">Copia il codice</button>' +
       '</div>';
   }
@@ -741,7 +741,7 @@
       '<button class="contorno" data-azione="scanner" data-input="codice-sint">Inquadra il QR</button></div>' +
       '<span id="msg-carica" class="errore" style="min-height:22px"></span>' +
       '<button class="primario" data-azione="carica-codice">Carica la squadra</button>' +
-      '<p class="tenue" style="font-size:18px">Il codice non contiene l\'esperienza parziale e gli Echi del deposito. Le tappe del nuovo Nodo vanno sbloccate sul posto.</p>';
+      '<p class="tenue" style="font-size:18px">Il codice conserva la squadra e l\'elenco degli Echi catturati. Non contiene l\'esperienza parziale e gli Echi del deposito. Le tappe del nuovo Nodo vanno sbloccate sul posto.</p>';
   }
 
   function caricaCodice(conferma) {
@@ -769,6 +769,11 @@
     d.squadra.forEach(function (m) {
       if (stato.visti.indexOf(m.id) < 0) stato.visti.push(m.id);
       if (stato.catturati.indexOf(m.id) < 0) stato.catturati.push(m.id);
+    });
+    // Dalla versione 4 il codice porta anche gli Echi catturati.
+    (d.catturati || []).forEach(function (id) {
+      if (stato.visti.indexOf(id) < 0) stato.visti.push(id);
+      if (stato.catturati.indexOf(id) < 0) stato.catturati.push(id);
     });
     stato.introFatta = true;
     salva();
@@ -848,15 +853,59 @@
     var voci = N.ECHI.map(function (e) {
       var visto = stato.visti.indexOf(e.id) >= 0;
       var preso = stato.catturati.indexOf(e.id) >= 0;
-      return '<div class="voce"><span class="n">' + String(e.id).padStart(3, '0') + '</span>' +
+      return '<button class="voce" data-azione="archivio-eco" data-id="' + e.id + '" aria-label="Eco ' + e.id + (visto ? ' ' + e.nome : ' sconosciuto') + '"><span class="n">' + String(e.id).padStart(3, '0') + '</span>' +
         (preso ? '<span class="preso">●</span>' : '') +
         '<img ' + (visto ? '' : 'class="sagoma" ') + 'src="' + N.sprite(e.id) + '" alt="" width="64" height="64" style="' + (visto ? '' : 'filter:brightness(0) opacity(0.6)') + '">' +
-        '<span>' + (visto ? e.nome : '???') + '</span></div>';
+        '<span>' + (visto ? e.nome : '???') + '</span></button>';
     }).join('');
     var inArchivio = stato.archivio.length ? '<p class="tenue">Echi nel deposito dell\'Archivio ' + stato.archivio.length + '.</p>' : '';
+    var traguardi = N.traguardi(stato.catturati);
+    var fatti = traguardi.filter(function (t) { return t.fatto; }).length;
+    var righe = traguardi.map(function (t) {
+      return '<div class="box colonna" style="gap:6px;' + (t.fatto ? 'border:2px solid var(--verde)' : '') + '">' +
+        '<div class="riga" style="justify-content:space-between"><span>' + (t.fatto ? '★ ' : '☆ ') + esc(t.nome) + '</span><span class="tenue">' + t.attuale + '/' + t.totale + '</span></div>' +
+        barra(t.attuale / t.totale * 100, t.fatto ? 'var(--verde)' : 'var(--ciano)') +
+        '<span class="tenue" style="font-size:18px">' + esc(t.testo) + '</span></div>';
+    }).join('');
+    var completo = traguardi[traguardi.length - 1].fatto;
+    var banner = completo ? '<div class="box centro" style="border:2px solid var(--magenta);color:var(--magenta)"><span class="pixel" style="font-size:13px">ARCHIVISTA</span><br><span style="font-size:19px">Hai catturato tutti gli Echi conosciuti.</span></div>' : '';
     return '' +
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="avamposto" aria-label="Torna all\'Avamposto">‹</button><span class="titolo">Archivio</span><span class="spazio"></span><span class="tenue">' + stato.catturati.length + ' di ' + N.ECHI.length + '</span></div>' +
-      '<div class="archivio">' + voci + '</div>' + inArchivio;
+      banner +
+      '<p class="tenue" style="font-size:18px">Tocca un Eco per sapere dove si trova.</p>' +
+      '<div class="archivio">' + voci + '</div>' + inArchivio +
+      '<span class="etichetta">TRAGUARDI ' + fatti + '/' + traguardi.length + '</span>' +
+      '<div class="colonna" style="gap:8px">' + righe + '</div>';
+  }
+
+  // Dove si trova un Eco, in parole. Serve a chi vuole completare l'Archivio.
+  function doveSiTrova(e) {
+    var cat = N.categoria(e);
+    if (cat === 'iniziale') return 'È uno degli Echi iniziali. Lo scegli all\'inizio del viaggio.';
+    if (cat === 'segreto') return 'Si mostra soltanto a chi trova una Parola di Risonanza sul logbook di un contenitore.';
+    if (cat === 'evoluzione') {
+      var prima = N.ECHI.filter(function (x) { return x.evolve && x.evolve.in === e.id; })[0];
+      return prima ? 'Si ottiene facendo evolvere ' + prima.nome + ' al livello ' + prima.evolve.livello + '.' : 'Si ottiene con un\'evoluzione.';
+    }
+    var luoghi = (e.nodi || []).map(function (n) {
+      var nd = N.NODI[String(n).padStart(2, '0')];
+      return 'Nodo ' + String(n).padStart(2, '0') + (nd ? ' · ' + (nd.luogo || nd.nome) : '');
+    });
+    return luoghi.length ? 'Vive ' + (luoghi.length > 1 ? 'nei Nodi' : 'nel') + ' ' + luoghi.join(', ') + '. Si incontra esplorando le tappe.' : 'Si incontra esplorando le tappe.';
+  }
+
+  function schedaArchivio(id) {
+    var e = N.eco(id);
+    if (!e) return;
+    var visto = stato.visti.indexOf(id) >= 0;
+    var preso = stato.catturati.indexOf(id) >= 0;
+    var el = N.ELEMENTI[e.elemento];
+    finestra('<img src="' + N.sprite(id) + '" alt="" width="96" height="96" style="' + (visto ? '' : 'filter:brightness(0) opacity(0.6)') + '">' +
+      '<span class="titolo">' + String(id).padStart(3, '0') + ' · ' + (visto ? esc(e.nome) : '???') + '</span>' +
+      '<span class="tenue">' + (preso ? 'Catturato' : (visto ? 'Visto ma non catturato' : 'Non ancora incontrato')) + '</span>' +
+      (visto ? '<span style="color:' + el.colore + '">' + e.elemento + ' · ' + e.rarita + '</span><p style="font-size:19px">' + esc(e.descrizione) + '</p>' : '') +
+      '<p style="font-size:19px">' + esc(doveSiTrova(e)) + '</p>' +
+      '<button class="contorno" data-azione="chiudi">Chiudi</button>');
   }
 
   // ---------- Battaglia ----------
@@ -1817,6 +1866,7 @@
       case 'usa-su': usaSu(d.k, Number(d.i)); break;
       case 'scambia': scambia(Number(d.i)); break;
       case 'copia': copia(d.testo); break;
+      case 'archivio-eco': schedaArchivio(Number(d.id)); break;
       case 'squadra-sel': selSquadra = Number(d.i); mostra(); break;
       case 'primo': var pr = stato.squadra.splice(selSquadra, 1)[0]; stato.squadra.unshift(pr); selSquadra = 0; salva(); mostra(); avviso(N.eco(pr.id).nome + ' andrà in campo per primo.'); break;
       case 'codice-riserva': finestra(boxCodice(N.generaCodice(stato)) + '<button class="contorno" data-azione="chiudi">Chiudi</button>'); break;
