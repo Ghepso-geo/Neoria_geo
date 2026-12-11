@@ -31,6 +31,7 @@ I primi cinque blocchi sono pronti e comprendono queste parti.
 - Suoni a 8 bit generati dal codice, con pulsante per spegnerli, e schermata Crediti.
 - Coordinate del contenitore cifrate con le cinque risposte.
 - Codice Sintonizzatore con QR, codice di riserva e caricamento su un altro telefono. Il codice porta anche l'elenco degli Echi catturati.
+- Italiano e inglese con scelta automatica dalla lingua del telefono e pulsante per cambiare.
 - Archivio con scheda per ogni Eco, indicazione di dove si trova e traguardi per Nodo e per numero di Echi.
 - Duelli di Risonanza contro il codice di un amico, in modalità libera o equa al livello 30.
 - Lettura del codice QR con la fotocamera del telefono.
@@ -55,6 +56,7 @@ Il Nodo 01 si trova a Villafranca Padovana. Il codice del Nodo è scritto nella 
 - `sw.js` salva una copia dell'app nel telefono per giocare senza rete. Quando si aggiungono file conviene aggiornare la sua lista e il numero della versione.
 - `manifest.webmanifest` permette di installare l'app sulla schermata Home.
 - `js/app.js` contiene le schermate e il salvataggio.
+- `js/i18n.js` e `js/lingue/` contengono il motore e i dizionari di traduzione. `strumenti/verifica-traduzioni.js` elenca i testi mancanti.
 - `strumenti/verifica-archivio.py` controlla il catalogo degli Echi e dei Nodi. `strumenti/registro-echi.json` ricorda i numeri già assegnati.
 - `strumenti/prepara-risposte.js` trasforma risposte, varianti, coordinate, indizi e parola in dati cifrati. Il file dei segreti con le risposte in chiaro non va mai caricato su GitHub.
 - `img/indizi/` contiene le foto indizio cifrate.

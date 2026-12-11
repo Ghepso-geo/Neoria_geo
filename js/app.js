@@ -169,7 +169,12 @@
         [1, 2, 3].map(function (id) { return '<img src="' + N.sprite(id) + '" alt="' + N.eco(id).nome + '" width="80" height="80">'; }).join('') +
       '</div>' +
       '<p class="tenue centro" style="font-size:18px">Nessun GPS · Nessuna registrazione · Gratis</p>' +
-      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
+      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + bottoneLingua() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
+  }
+
+  // Il pulsante mostra il nome dell'altra lingua, scritto nella lingua stessa.
+  function bottoneLingua() {
+    return '<button class="link" data-azione="lingua" lang="' + (N.lingua === 'it' ? 'en' : 'it') + '">' + (N.lingua === 'it' ? 'English' : 'Italiano') + '</button>';
   }
 
   function bottoneAudio() {
@@ -391,7 +396,7 @@
         '<button data-azione="vai" data-dove="diario">Diario</button>' +
         '<button data-azione="vai" data-dove="profilo">Profilo</button>' +
       '</div>' +
-      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
+      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + bottoneLingua() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
   }
 
   // ---------- Tappa ----------
@@ -669,7 +674,7 @@
     if (!datiFinali) return;
     if (tipo === 'testo') {
       var p = document.getElementById('indizio-testo');
-      p.textContent = datiFinali.indizio;
+      p.textContent = (N.lingua === 'en' && datiFinali.indizioEn) || datiFinali.indizio;
       p.style.display = '';
       document.getElementById('bottone-testo').style.display = 'none';
       return;
@@ -891,7 +896,7 @@
       var nd = N.NODI[String(n).padStart(2, '0')];
       return 'Nodo ' + String(n).padStart(2, '0') + (nd ? ' · ' + (nd.luogo || nd.nome) : '');
     });
-    return luoghi.length ? 'Vive ' + (luoghi.length > 1 ? 'nei Nodi' : 'nel') + ' ' + luoghi.join(', ') + '. Si incontra esplorando le tappe.' : 'Si incontra esplorando le tappe.';
+    return luoghi.length ? (luoghi.length > 1 ? 'Vive nei Nodi ' : 'Vive nel ') + luoghi.join(', ') + '. Si incontra esplorando le tappe.' : 'Si incontra esplorando le tappe.';
   }
 
   function schedaArchivio(id) {
@@ -1505,7 +1510,7 @@
       x.strokeStyle = '#2fe0ff'; x.lineWidth = 2; x.strokeRect(9, 9, W - 18, H - 18);
       x.textBaseline = 'alphabetic';
       x.fillStyle = '#2fe0ff'; x.font = '9px "Press Start 2P"'; x.textAlign = 'left';
-      x.fillText('NEORIA · CARTOLINA DI RISONANZA', 20, 30);
+      x.fillText(N.tr('NEORIA · CARTOLINA DI RISONANZA'), 20, 30);
       // Squadra
       var n = stato.squadra.length, lato = 84, passo = 104;
       var inizio = (W - (n * passo - (passo - lato))) / 2;
@@ -1523,8 +1528,8 @@
       var t = titolo(stato.punti).nome;
       x.textAlign = 'left';
       x.fillStyle = '#f4f1ff'; x.font = '15px "Press Start 2P"'; x.fillText(nomeGiocatore(), 20, H - 72);
-      x.fillStyle = '#ffd23f'; x.font = '22px VT323'; x.fillText(t + ' · ' + stato.punti + ' Punti Risonanza', 20, H - 48);
-      x.fillStyle = '#b8f6ff'; x.fillText('Nodo ' + nd.numero + ' · ' + nd.nome, 20, H - 26);
+      x.fillStyle = '#ffd23f'; x.font = '22px VT323'; x.fillText(N.tr(t + ' · ' + stato.punti + ' Punti Risonanza'), 20, H - 48);
+      x.fillStyle = '#b8f6ff'; x.fillText(N.tr('Nodo ' + nd.numero + ' · ' + nd.nome), 20, H - 26);
       var oggi = new Date();
       var data = String(oggi.getDate()).padStart(2, '0') + '/' + String(oggi.getMonth() + 1).padStart(2, '0') + '/' + oggi.getFullYear();
       x.textAlign = 'right'; x.fillStyle = '#b8f6ff'; x.fillText(data, W - 20, H - 26);
@@ -1558,7 +1563,7 @@
     var file = null;
     try { file = new File([cartolina.blob], nome, { type: 'image/png' }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'Cartolina di Risonanza' }).catch(function () { /* condivisione annullata */ });
+      navigator.share({ files: [file], title: N.tr('Cartolina di Risonanza') }).catch(function () { /* condivisione annullata */ });
       return;
     }
     var a = document.createElement('a');
@@ -1882,6 +1887,7 @@
       case 'duello': avviaDuello(); break;
       case 'parola': provaParola(); break;
       case 'scanner': apriScanner(d.input); break;
+      case 'lingua': N.impostaLingua(N.lingua === 'it' ? 'en' : 'it'); break;
       case 'audio': N.cambiaAudio(); b.textContent = N.audioAttivo() ? 'Audio acceso' : 'Audio spento'; break;
     }
   });

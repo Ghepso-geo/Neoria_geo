@@ -2,7 +2,7 @@
 // Con la rete l'app scarica sempre la versione più recente.
 // Senza rete, per esempio in un bosco, usa la copia salvata nel telefono.
 // Quando si aggiungono file nuovi conviene aggiungerli alla lista e cambiare il numero della versione.
-var VERSIONE = 'neoria-8';
+var VERSIONE = 'neoria-9';
 var FILE = [
   "./",
   "index.html",
@@ -11,6 +11,9 @@ var FILE = [
   "js/app.js",
   "js/battaglia.js",
   "js/codice.js",
+  "js/i18n.js",
+  "js/lingue/en-nodo01.js",
+  "js/lingue/en.js",
   "js/echi.js",
   "js/nodo01.js",
   "js/suoni.js",

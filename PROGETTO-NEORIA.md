@@ -71,6 +71,18 @@ Echi iniziali: Vulpara 1, Testudra 2, Meduna 3. Evoluzioni: Vulparion 4, Testudr
 
 Dopo ogni modifica agli Echi o ai Nodi si lancia `python3 strumenti/verifica-archivio.py`. Il programma segnala numeri doppi, evoluzioni senza antenato, Echi selvatici che non compaiono in nessuna tabella di incontro e immagini mancanti. Con `--aggiorna` registra i nuovi Echi in `strumenti/registro-echi.json` dopo la pubblicazione. Il registro impedisce di cambiare o riusare un numero.
 
+## Lingue
+
+L'app è scritta in italiano e ha la traduzione inglese. Alla prima apertura la lingua segue quella del telefono. I telefoni in italiano vedono l'italiano e tutti gli altri l'inglese. Il pulsante English/Italiano della schermata iniziale e dell'Avamposto cambia lingua e la scelta resta salvata.
+
+- Il file `js/i18n.js` traduce ogni testo prima che compaia sullo schermo. La logica dell'app non cambia e resta tutta in italiano.
+- Il dizionario ha come chiave il testo italiano. Le parti variabili si scrivono `{}` e quelle numeriche `{#}`. Nella traduzione `{2}` e `{3}` cambiano l'ordine delle parti.
+- `js/lingue/en.js` contiene interfaccia, battaglie, Echi, mosse e oggetti. Ogni Nodo ha un file `js/lingue/en-nodoNN.js` con tappe, domande, personaggi e diario.
+- Gli indizi di un Nodo che stanno nei dati cifrati hanno la traduzione dentro i dati cifrati. Nel file dei segreti il campo `indizioEn` si aggiunge a `indizio`. Così nessun indizio appare in chiaro nel codice.
+- Le risposte accettano anche le forme inglesi, per esempio "May 14th 1949" o "two and thirty". Le varianti inglesi si aggiungono nel file dei segreti e si rigenerano con `prepara-risposte.js`.
+- Un testo senza traduzione resta in italiano. Prima di pubblicare un Nodo si lancia `node strumenti/verifica-traduzioni.js`. Il programma elenca i testi mancanti. Serve `npm install --no-save acorn acorn-walk`.
+- Per aggiungere un'altra lingua si crea `js/lingue/xx.js`, si aggiunge il codice lingua in `i18n.js` e nel pulsante e si carica il file in `index.html` e `sw.js`.
+
 ## Nodo 01
 
 - Luogo Villafranca Padovana
@@ -86,6 +98,7 @@ Dopo ogni modifica agli Echi o ai Nodi si lancia `python3 strumenti/verifica-arc
 - `strumenti/crea-logbook.py` crea il Registro di Risonanza da stampare in A4, ripiegato a fisarmonica fino a 54 per 50 mm.
 - `strumenti/crea-schermate.py` scatta le schermate dell'app per il listing.
 - `strumenti/crea-immagini-listing.py` crea le immagini da caricare su Geocaching.
+- `strumenti/verifica-traduzioni.js` elenca i testi senza traduzione inglese.
 - `strumenti/verifica-archivio.py` controlla Echi, evoluzioni e Nodi. Va lanciato prima di ogni commit che tocca `js/echi.js` o i file dei Nodi.
 
 ## Proposta da approvare · Nodi giocabili in qualsiasi ordine

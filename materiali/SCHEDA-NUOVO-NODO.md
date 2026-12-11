@@ -44,6 +44,10 @@ Per ogni tappa scrivi queste informazioni.
 
 Il proprietario può proporre un tema per il Custode, per gli Echi locali o per i nomi delle tappe. Ghepso adatta le idee alla storia di Neoria.
 
+## Traduzione inglese
+
+Per ogni domanda indica come potrebbe rispondere un giocatore straniero. Per le date servono i mesi in inglese e per i numeri le parole inglesi. Ghepso e Claude traducono domande, indizi e storia. Se la risposta è una parola italiana scritta sul posto, basta scrivere anche la traduzione come variante accettata.
+
 ## Echi del Nodo
 
 Ogni Nodo porta da due a quattro Echi nuovi che si incontrano solo nelle sue tappe. Chi vuole completare l'Archivio deve giocare tutti i Nodi. Il proprietario può suggerire animali, piante o oggetti tipici del suo territorio come ispirazione. Ghepso decide nomi, elementi e numeri e controlla il catalogo con `strumenti/verifica-archivio.py`.

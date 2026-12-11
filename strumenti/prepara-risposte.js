@@ -12,6 +12,7 @@
 //   "santuario": { "coordinate": "45.40400, 11.87700", "risposta": "cerchio", "varianti": ["il cerchio"] },
 //   "finale": "45.40512, 11.87744",
 //   "indizio": "Alla base del tronco cavo, dal lato del sentiero.",
+//   "indizioEn": "At the base of the hollow trunk, on the path side.",   (facoltativo)
 //   "foto": "strumenti/foto-indizio.jpg", "fotoUscita": "img/indizi/nodo01.bin",
 //   "parola": "prisma" }
 'use strict';
@@ -55,6 +56,8 @@ async function cifra(chiaveTesto, testo) {
   }
   var chiaveFinale = s.sale + 'finale|' + principali.join('|');
   var contenuto = { coordinate: s.finale, indizio: s.indizio || '' };
+  // Indizio in inglese, cifrato insieme all'indizio italiano perché non sia leggibile nel codice.
+  if (s.indizioEn) contenuto.indizioEn = s.indizioEn;
   if (s.foto) {
     var k = await subtle.importKey('raw', await sha(chiaveFinale), 'AES-GCM', false, ['encrypt']);
     var ivf = webcrypto.getRandomValues(new Uint8Array(12));
