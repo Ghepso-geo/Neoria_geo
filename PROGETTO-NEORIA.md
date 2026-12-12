@@ -100,6 +100,7 @@ L'app è scritta in italiano e ha la traduzione inglese. Alla prima apertura la 
 - `strumenti/crea-schermate.py` scatta le schermate dell'app per il listing.
 - `strumenti/crea-immagini-listing.py` crea le immagini da caricare su Geocaching.
 - `strumenti/verifica-traduzioni.js` elenca i testi senza traduzione inglese.
+- `strumenti/confronta-con-main.js` confronta la versione pubblicata con il lavoro in corso, in italiano e in inglese, usando salvataggi del Nodo 01. Si lancia con `node strumenti/confronta-con-main.js` e serve Playwright. Con un argomento confronta con un altro commit o ramo.
 - `strumenti/verifica-archivio.py` controlla Echi, evoluzioni e Nodi. Va lanciato prima di ogni commit che tocca `js/echi.js` o i file dei Nodi.
 
 ## Nodi giocabili in qualsiasi ordine
@@ -151,7 +152,7 @@ Il 12 dicembre 2026 sono stati tolti dal codice dell'app questi riferimenti fiss
 Prima di unire a `main` qualunque modifica al codice dell'app si fa questa prova.
 
 1. Si lavora su un ramo separato. Il sito pubblico legge solo `main` e la cartella radice, come confermato nelle impostazioni di GitHub Pages.
-2. Si confrontano la versione di `main` e quella del ramo in un browser di prova. Si usano gli stessi salvataggi del Nodo 01 e si confrontano i testi di Avamposto, Santuario, prestito di Ilde e Parola di Risonanza, in italiano e in inglese. Le schermate devono risultare identiche salvo le modifiche volute.
+2. Si lancia `node strumenti/confronta-con-main.js`, che confronta la versione di `main` e quella del ramo in un browser di prova. Il programma usa gli stessi salvataggi del Nodo 01 e confronta i testi di Avamposto, Santuario, prestito di Ilde e Parola di Risonanza, in italiano e in inglese. Le schermate devono risultare identiche salvo le modifiche volute.
 3. Si confrontano le traduzioni inglesi del vecchio e del nuovo dizionario sulle stesse frasi.
 4. Si prova il ramo sul telefono con un salvataggio vero del Nodo 01 prima dell'unione.
 5. Il punto di ritorno in caso di problemi è sempre il commit precedente di `main`. Prima delle modifiche del 12 dicembre 2026 era `4e2d7a0`.
