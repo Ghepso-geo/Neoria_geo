@@ -101,6 +101,7 @@ L'app è scritta in italiano e ha la traduzione inglese. Alla prima apertura la 
 - `strumenti/crea-immagini-listing.py` crea le immagini da caricare su Geocaching.
 - `strumenti/verifica-traduzioni.js` elenca i testi senza traduzione inglese.
 - `strumenti/confronta-con-main.js` confronta la versione pubblicata con il lavoro in corso, in italiano e in inglese, usando salvataggi del Nodo 01. Si lancia con `node strumenti/confronta-con-main.js` e serve Playwright. Con un argomento confronta con un altro commit o ramo.
+- `strumenti/verifica-nodi.js` controlla che ogni file `js/nodoNN.js` sia completo. Verifica codici, tappe, risposte, immagini, Echi usati, traduzione inglese e collegamento con `index.html` e `sw.js`. Si lancia con `node strumenti/verifica-nodi.js` e non richiede installazioni.
 - `strumenti/verifica-archivio.py` controlla Echi, evoluzioni e Nodi. Va lanciato prima di ogni commit che tocca `js/echi.js` o i file dei Nodi.
 
 ## Nodi giocabili in qualsiasi ordine
@@ -144,7 +145,7 @@ Il 12 dicembre 2026 sono stati tolti dal codice dell'app questi riferimenti fiss
 3. Aggiungere gli Echi locali con il primo numero libero e lanciare `python3 strumenti/verifica-archivio.py`.
 4. Caricare il file del Nodo in `index.html`. Aggiungerlo anche all'elenco `FILE` di `sw.js` e aumentare il numero di `VERSIONE`, oggi `neoria-9`. Il file offline cerca sempre prima in rete, quindi chi ha il segnale riceve il Nodo nuovo da solo.
 5. Creare `js/lingue/en-nodoNN.js` e caricarlo come gli altri. Il file deve contenere anche il nome della prima tappa scritto con l'articolo minuscolo, per esempio `"la Cascata": "the Waterfall"`. Senza quella riga il messaggio inglese di Ilde lascia il nome in italiano.
-6. Lanciare `node strumenti/verifica-traduzioni.js` e `python3 strumenti/verifica-archivio.py`.
+6. Lanciare `node strumenti/verifica-nodi.js`, `node strumenti/verifica-traduzioni.js` e `python3 strumenti/verifica-archivio.py`.
 7. Non modificare `js/nodo01.js`, `js/lingue/en-nodo01.js` né i numeri degli Echi esistenti. Il Nodo 01 è online e qualcuno può starlo giocando.
 
 ### Come si prova che il Nodo 01 non cambia

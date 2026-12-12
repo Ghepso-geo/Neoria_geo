@@ -184,7 +184,8 @@
   function trovaNodo(codice) {
     var c = normalizza(codice).toUpperCase();
     for (var k in N.NODI) {
-      if (N.NODI[k].codici.indexOf(c) >= 0) return k;
+      var cod = N.NODI[k].codici || [];   // un Nodo incompleto viene saltato
+      if (cod.indexOf(c) >= 0) return k;
     }
     return null;
   }
