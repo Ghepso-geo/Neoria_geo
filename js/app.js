@@ -147,7 +147,7 @@
     var haPartita = !!(stato && stato.introFatta);
     return '' +
       '<div class="colonna centro" style="align-items:center;gap:18px;padding-top:36px">' +
-        '<img src="img/icone/nodo01.png" alt="" width="96" height="96">' +
+        '<img src="img/icone/occhio.png" alt="" width="96" height="96">' +
         '<img src="img/icone/logo.png" alt="Neoria" width="288" height="80">' +
         '<p class="tenue" style="font-size:24px">La Trama si è spenta.<br>Gli Echi no.</p>' +
       '</div>' +
@@ -221,7 +221,7 @@
 
   var LORE = [
     { titolo: 'Anno 2187', testo: 'La Trama collegava ogni città, ogni macchina e ogni persona del pianeta.',
-      img: ['<img src="img/icone/nodo01.png" alt="" width="152" height="152">'] },
+      img: ['<img src="img/icone/occhio.png" alt="" width="152" height="152">'] },
     { titolo: 'Il Grande Silenzio', testo: 'Un giorno la Trama si spense. I suoi dati non scomparvero. Presero forma e diventarono creature vive, gli Echi.',
       img: [1, 2, 3].map(function (id) { return '<img class="sagoma" src="' + N.sprite(id) + '" alt="" width="88" height="88">'; }) },
     { titolo: 'Il Diapason', testo: 'Ilde: «Sono Ilde Vanta e studio gli Echi. Tu sei un Sintonizzatore. Il tuo telefono è un Diapason e ti permette di parlare con loro.»',

@@ -2,7 +2,7 @@
 // Con la rete l'app scarica sempre la versione più recente.
 // Senza rete, per esempio in un bosco, usa la copia salvata nel telefono.
 // Quando si aggiungono file nuovi conviene aggiungerli alla lista e cambiare il numero della versione.
-var VERSIONE = 'neoria-9';
+var VERSIONE = 'neoria-10';
 var FILE = [
   "./",
   "index.html",
@@ -26,8 +26,8 @@ var FILE = [
   "img/sfondi/il_varco.png",
   "img/sfondi/la_radura_statica.png",
   "img/sfondi/larena_del_flusso.png",
-  "img/icone/app192.png",
-  "img/icone/app512.png",
+  "img/icone/occhio192.png",
+  "img/icone/occhio512.png",
   "img/icone/cristallo.png",
   "img/icone/el_bio.png",
   "img/icone/el_idro.png",
@@ -36,7 +36,7 @@ var FILE = [
   "img/icone/frammento.png",
   "img/icone/logo.png",
   "img/icone/modulo.png",
-  "img/icone/nodo01.png",
+  "img/icone/occhio.png",
   "img/icone/riavvio.png",
   "img/icone/ricarica.png",
   "img/icone/ricarica_totale.png",

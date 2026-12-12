@@ -136,6 +136,7 @@ Il 12 dicembre 2026 sono stati tolti dal codice dell'app questi riferimenti fiss
 - Le frasi di Ilde sulla Custode prendono il nome da `custode.nome`. Per le frasi brevi si usa il campo facoltativo `custode.nomeBreve` e in sua assenza la prima parola del nome.
 - L'Eco segreto è il campo facoltativo `ecoSegreto` del Nodo. Senza il campo vale Iridia, numero 13.
 - Nella schermata iniziale l'esempio di codice è `NEO-XX-XXXX`.
+- L'icona della schermata iniziale, della prima pagina dell'introduzione, della scheda del browser e dell'app installata è un occhio senza numero. I file sono `img/icone/occhio.png`, `occhio192.png` e `occhio512.png`. Il file `nodo01.png` resta nel repository perché lo usano gli strumenti del listing e del logbook del Nodo 01.
 - La frase inglese dell'Eco segreto non lascia più una "ed" in italiano.
 
 ### Da ricordare per ogni nuovo Nodo
