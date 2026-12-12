@@ -33,7 +33,7 @@ const N = ctx.NEORIA;
 const nomi = new Set(['Neoria', 'Ilde Vanta', 'English', 'Italiano', 'Plasma', 'Bio']);
 N.ECHI.forEach(e => nomi.add(e.nome));
 Object.values(N.NODI).forEach(n => { if (n.luogo) nomi.add(n.luogo); if (n.custode) nomi.add(n.custode.nome); });
-const tecnico = k => /^(use strict|NFD|SHA-256|AES-GCM|image\/(png|jpeg)|dontInvert|\[data-azione\]|NEO-01-XXXX|NE1-.*|neoria[.|].*)$/.test(k) ||
+const tecnico = k => /^(use strict|NFD|SHA-256|AES-GCM|image\/(png|jpeg)|dontInvert|\[data-azione\]|NEO-(01|XX)-XXXX|NE1-.*|neoria[.|].*)$/.test(k) ||
   /^[A-Za-z0-9+\/=]{12,}$/.test(k) || /^[;{}]/.test(k) || /[|:]\{\}|\{\}[|:]/.test(k) || /^[0-9A-Za-z -]{40,}$/.test(k) || /^&\w+;$/.test(k) ||
   /^\{\}?(variante|santuario|finale|parola)/.test(k) || /^(tappa|scansione)\/\{\}$/.test(k) || /^filter:/.test(k);
 

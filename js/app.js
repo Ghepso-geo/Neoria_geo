@@ -153,7 +153,7 @@
       '</div>' +
       '<div class="colonna">' +
         '<label for="codice" class="etichetta">CODICE DEL NODO</label>' +
-        '<input id="codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NEO-01-XXXX">' +
+        '<input id="codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NEO-XX-XXXX">' +
         '<span id="msg-codice" class="errore" style="min-height:22px"></span>' +
       '</div>' +
       '<div class="colonna" style="gap:12px">' +
@@ -326,16 +326,28 @@
 
   // ---------- Avamposto ----------
 
+  // Nome della prima tappa con l'articolo in minuscolo, per esempio "il Varco".
+  function nomePrimaTappa() {
+    var nome = nodo().tappe[0].nome;
+    return /^(Il|Lo|La|L'|I|Gli|Le|Un|Una)(\s|')/.test(nome) ? nome.charAt(0).toLowerCase() + nome.slice(1) : nome;
+  }
+
+  // Nome di battesimo della Custode del Nodo, per esempio "Vera".
+  function nomeBreveCustode() {
+    var c = nodo().custode;
+    return c.nomeBreve || c.nome.split(' ')[0];
+  }
+
   function messaggioIlde() {
     var n = tappeAperte();
-    if (n === 0) return nomeGiocatore() + ', raggiungi il Varco e rispondi alla prima domanda. Gli Echi ti stanno aspettando.';
+    if (n === 0) return nomeGiocatore() + ', raggiungi ' + nomePrimaTappa() + ' e rispondi alla prima domanda. Gli Echi ti stanno aspettando.';
     if (n < 4) return 'Ottimo lavoro, ' + nomeGiocatore() + '. Ti mancano ' + (4 - n) + ' tappe per svelare il Santuario.';
     if (stato.nodiCompletati.indexOf(nodo().numero) >= 0) {
       if (stato.sigilli.indexOf(nodo().numero) < 0) return 'Hai completato il Nodo. Sul logbook del contenitore c\'è una Parola di Risonanza. Scrivila nel Profilo.';
       return 'Il Nodo è completo. Sfida gli altri Sintonizzatori nei Duelli di Risonanza.';
     }
     if (!infoTappa('santuario').aperta) return 'Le quattro chiavi risuonano. Il Diapason ha svelato dove si trova il Santuario. Raggiungilo e rispondi alla sua domanda.';
-    return 'Il Santuario è aperto. Vera Lumen ti aspetta.';
+    return 'Il Santuario è aperto. ' + nodo().custode.nome + ' ti aspetta.';
   }
 
   function schermataAvamposto() {
@@ -559,7 +571,7 @@
         '<p>' + (fatto ? nd.custode.nome + ': «Sei tornato, ' + esc(nomeGiocatore()) + '. Vuoi una rivincita? Il Frammento ce l\'hai già.»' : esc(testo(nd.custode.frase))) + '</p>' +
       '</div>' +
       '<div class="box colonna" style="gap:6px"><span class="etichetta">LA SQUADRA DELLA CUSTODE</span><p>' + nd.custode.squadra.length + ' Echi molto forti. La battaglia non permette di fuggire. Prima di entrare controlla la vita della squadra e porta qualche Ricarica.</p></div>' +
-      (prestitoAttivo() ? '<div class="box riga" style="gap:10px;border:2px solid var(--ciano)"><img src="' + N.sprite(nd.custode.prestito.id) + '" alt="" width="64" height="64"><p>Ilde: «Vera è dura anche con me. Ti presto il mio ' + N.eco(nd.custode.prestito.id).nome + '. Combatterà per primo al tuo fianco in questa battaglia e poi tornerà da me.»</p></div>' : '') +
+      (prestitoAttivo() ? '<div class="box riga" style="gap:10px;border:2px solid var(--ciano)"><img src="' + N.sprite(nd.custode.prestito.id) + '" alt="" width="64" height="64"><p>Ilde: «' + nomeBreveCustode() + ' è dura anche con me. Ti presto il mio ' + N.eco(nd.custode.prestito.id).nome + '. Combatterà per primo al tuo fianco in questa battaglia e poi tornerà da me.»</p></div>' : '') +
       '<button class="primario" style="background:var(--magenta)" data-azione="custode">' + (fatto ? 'Rivincita con ' : 'Sfida ') + nd.custode.nome + '</button>' +
       (fatto ? boxFinale() + '<button class="contorno" data-azione="vai" data-dove="fine">Rivedi il codice e la cartolina</button>' : '');
   }
@@ -740,7 +752,7 @@
       '<div class="riga"><button class="indietro" data-azione="vai" data-dove="inizio" aria-label="Torna all\'inizio">‹</button><span class="titolo" style="font-size:12px">Carica codice</span></div>' +
       '<p>Con il Codice Sintonizzatore ritrovi la tua squadra in un nuovo Nodo o su un altro telefono.</p>' +
       '<div class="colonna"><label for="codice-nodo" class="etichetta">CODICE DEL NODO</label>' +
-      '<input id="codice-nodo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NEO-01-XXXX"></div>' +
+      '<input id="codice-nodo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NEO-XX-XXXX"></div>' +
       '<div class="colonna"><label for="codice-sint" class="etichetta">CODICE SINTONIZZATORE</label>' +
       '<input id="codice-sint" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NE1-XXXXX-XXXXX-...">' +
       '<button class="contorno" data-azione="scanner" data-input="codice-sint">Inquadra il QR</button></div>' +
@@ -966,7 +978,7 @@
     avviaBattaglia({
       tipo: 'allenatore', titolo: a.nome, sprite: a.sprite, sfondo: t.sfondo, ritorno: 'tappa/' + id, tappa: id,
       premio: a.premio, frase: a.frase,
-      nemici: a.squadra.map(function (x) { return { id: x.id, livello: base + x.piu }; })
+      nemici: a.squadra.map(function (x) { return { id: x.id, livello: Math.min(50, base + x.piu) }; })
     });
   }
 
@@ -1106,7 +1118,7 @@
       var aiuto = '';
       if (b.custode && stato.nodiCompletati.indexOf(nodo().numero) < 0) {
         stato.sconfitteCustode++;
-        if (stato.sconfitteCustode === 2) aiuto = ' Vera è molto forte. La prossima volta ti presterò uno dei miei Echi.';
+        if (stato.sconfitteCustode === 2) aiuto = ' ' + nomeBreveCustode() + ' è molto forte. La prossima volta ti presterò uno dei miei Echi.';
       }
       salva();
       battaglia = null;
@@ -1339,13 +1351,16 @@
       stato.sigilli.push(nd.numero);
       var testo = 'Ricevi il sigillo del Nodo ' + nd.numero + '.';
       var img = '<img src="img/icone/sigillo.png" alt="" width="80" height="80">';
-      if (stato.catturati.indexOf(13) < 0) {
+      // Ogni Nodo può avere il proprio Eco segreto nel campo ecoSegreto. Senza campo vale Iridia, come nel Nodo 01.
+      var idSegreto = nd.ecoSegreto || 13;
+      if (stato.catturati.indexOf(idSegreto) < 0) {
         var media = Math.round(stato.squadra.reduce(function (a, m) { return a + m.livello; }, 0) / stato.squadra.length);
         var lv = Math.max(5, media);
         var inSquadra = stato.squadra.length < 4;
-        aggiungiEco(13, lv);
-        img = '<img src="' + N.sprite(13) + '" alt="Iridia" width="120" height="120">';
-        testo = 'La luce si scompone in mille colori. Iridia, l\'Eco speciale, si mostra solo a chi trova la Parola. Iridia arriva al livello ' + lv + (inSquadra ? ' ed entra nella tua squadra.' : ' e va nel deposito dell\'Archivio perché la squadra è piena.') + ' Ricevi anche il sigillo del Nodo ' + nd.numero + '.';
+        var nomeSegreto = N.eco(idSegreto).nome;
+        aggiungiEco(idSegreto, lv);
+        img = '<img src="' + N.sprite(idSegreto) + '" alt="' + esc(nomeSegreto) + '" width="120" height="120">';
+        testo = 'La luce si scompone in mille colori. ' + nomeSegreto + ', l\'Eco speciale, si mostra solo a chi trova la Parola. ' + nomeSegreto + ' arriva al livello ' + lv + (inSquadra ? ' ed entra nella tua squadra.' : ' e va nel deposito dell\'Archivio perché la squadra è piena.') + ' Ricevi anche il sigillo del Nodo ' + nd.numero + '.';
       }
       salva();
       N.suono('speciale');
