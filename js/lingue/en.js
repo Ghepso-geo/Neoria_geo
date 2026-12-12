@@ -276,6 +276,7 @@ NEORIA.LINGUE.en = Object.assign(NEORIA.LINGUE.en || {}, {
   "Hai già il sigillo di questo Nodo.": "You already have this Node's seal.",
   "Ricevi il sigillo del Nodo {}.": "You receive the seal of Node {}.",
   "ed entra nella tua squadra.": "and joins your team.",
+  "{#} ed entra nella tua squadra.": "{1} and joins your team.",
   "e va nel deposito dell'Archivio perché la squadra è piena.": "and goes to Archive storage because your team is full.",
   "La luce si scompone in mille colori. Iridia, l'Eco speciale, si mostra solo a chi trova la Parola. Iridia arriva al livello {} Ricevi anche il sigillo del Nodo {}.": "The light splits into a thousand colors. Iridia, the special Echo, shows itself only to those who find the Word. Iridia arrives at level {} You also receive the seal of Node {2}.",
   "La luce si scompone in mille colori. {}, l'Eco speciale, si mostra solo a chi trova la Parola. {} arriva al livello {} Ricevi anche il sigillo del Nodo {}.": "The light splits into a thousand colors. {1}, the special Echo, shows itself only to those who find the Word. {2} arrives at level {3} You also receive the seal of Node {4}.",
