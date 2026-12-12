@@ -51,3 +51,5 @@ Per ogni domanda indica come potrebbe rispondere un giocatore straniero. Per le 
 ## Echi del Nodo
 
 Ogni Nodo porta da due a quattro Echi nuovi che si incontrano solo nelle sue tappe. Chi vuole completare l'Archivio deve giocare tutti i Nodi. Il proprietario può suggerire animali, piante o oggetti tipici del suo territorio come ispirazione. Ghepso decide nomi, elementi e numeri e controlla il catalogo con `strumenti/verifica-archivio.py`.
+
+Ogni Nodo ha anche un Eco segreto tutto suo, che si ottiene con la Parola di Risonanza scritta sul logbook. Anche in questo caso Ghepso decide nome e numero.

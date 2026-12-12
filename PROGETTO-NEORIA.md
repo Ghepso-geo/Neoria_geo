@@ -81,6 +81,7 @@ L'app è scritta in italiano e ha la traduzione inglese. Alla prima apertura la 
 - Gli indizi di un Nodo che stanno nei dati cifrati hanno la traduzione dentro i dati cifrati. Nel file dei segreti il campo `indizioEn` si aggiunge a `indizio`. Così nessun indizio appare in chiaro nel codice.
 - Le risposte accettano anche le forme inglesi, per esempio "May 14th 1949" o "two and thirty". Le varianti inglesi si aggiungono nel file dei segreti e si rigenerano con `prepara-risposte.js`.
 - Un testo senza traduzione resta in italiano. Prima di pubblicare un Nodo si lancia `node strumenti/verifica-traduzioni.js`. Il programma elenca i testi mancanti. Serve `npm install --no-save acorn acorn-walk`.
+- Il nome della prima tappa compare nel messaggio di Ilde con l'articolo minuscolo, per esempio "il Varco". Ogni file `en-nodoNN.js` deve avere tra le chiavi anche quella forma. Le frasi con il nome della Custode e dell'Eco segreto hanno già una regola generica in `en.js`.
 - Per aggiungere un'altra lingua si crea `js/lingue/xx.js`, si aggiunge il codice lingua in `i18n.js` e nel pulsante e si carica il file in `index.html` e `sw.js`.
 
 ## Nodo 01
@@ -101,15 +102,59 @@ L'app è scritta in italiano e ha la traduzione inglese. Alla prima apertura la 
 - `strumenti/verifica-traduzioni.js` elenca i testi senza traduzione inglese.
 - `strumenti/verifica-archivio.py` controlla Echi, evoluzioni e Nodi. Va lanciato prima di ogni commit che tocca `js/echi.js` o i file dei Nodi.
 
-## Proposta da approvare · Nodi giocabili in qualsiasi ordine
+## Nodi giocabili in qualsiasi ordine
 
-Ogni giocatore comincia dal Nodo più vicino a casa. Il numero di un Nodo indica solo l'ordine di creazione e non l'ordine di gioco.
+Stato al 12 dicembre 2026. Questa parte del gioco è realizzata e pubblicata. Il numero di un Nodo indica solo l'ordine di creazione. Ogni giocatore comincia dal Nodo più vicino a casa.
 
-1. **Ogni Nodo è completo da solo.** Un giocatore nuovo vede l'introduzione e sceglie lo starter nel primo Nodo che gioca, qualunque sia. Chi ha già giocato carica il Codice Sintonizzatore e salta l'introduzione.
-2. **Livelli adattivi.** Ogni Nodo ha livelli di base pensati per un giocatore nuovo. Se la squadra arriva più forte, Echi selvatici, allenatori e Custode salgono al livello medio della squadra. La sfida resta giusta in qualsiasi ordine.
-3. **Storia a episodi.** Ogni Nodo racconta un episodio chiuso con il suo Custode. I Frammenti di Chiave si raccolgono in qualsiasi ordine. Ilde cambia le sue frasi in base a quanti Frammenti possiede il giocatore.
-4. **Echi locali.** Ogni Nodo aggiunge da due a quattro Echi nuovi e un suo Eco segreto. Il registro `strumenti/registro-echi.json` impedisce doppioni e cambi di numero.
-5. **Un finale per chi ne fa tanti.** Quando la serie sarà abbastanza grande, chi raccoglie un certo numero di Frammenti potrà accedere a un Nodo Centrale bonus.
+### Come funziona oggi
+
+- L'app non guarda il numero del Nodo. Il giocatore scrive il codice della cache e l'app cerca il Nodo che lo contiene nel campo `codici`.
+- Il primo Nodo giocato, qualunque sia, mostra l'introduzione, chiede il nome e fa scegliere lo starter. Chi ha già giocato carica il Codice Sintonizzatore e salta l'introduzione.
+- Il Codice Sintonizzatore funziona con qualsiasi Nodo.
+- Ogni Nodo racconta un episodio chiuso con la sua Custode. I Frammenti di Chiave si raccolgono in qualsiasi ordine.
+- Ogni Nodo porta da due a quattro Echi locali e un Eco segreto suo.
+- Idea rimandata. Un Nodo Centrale bonus per chi raccoglie abbastanza Frammenti, da valutare quando la serie sarà grande.
+
+### Livelli adattivi
+
+I livelli adattivi esistono già nella funzione `N.livelloBase` di `js/battaglia.js`. Non dipendono dal numero del Nodo e non vanno riscritti.
+
+- La base vale 5 più 7 per ogni Frammento posseduto.
+- Se il livello medio della squadra meno 5 supera la base, la base diventa quel valore. Il tetto è 50.
+- Gli Echi selvatici escono da base meno 2 a base più 1.
+- Allenatori e Custode usano la base più il valore `piu` scritto nei dati del Nodo. Gli allenatori hanno il tetto a 50 come la Custode.
+- Il prestito di Ilde segue la stessa base.
+- Un giocatore con molti Frammenti e una squadra debole trova avversari più forti della sua squadra. Il difetto è noto e per ora non si corregge perché cambierebbe l'esperienza di chi gioca il Nodo 01. Va riconsiderato quando i Nodi saranno più di due o tre.
+
+### Cosa è stato reso indipendente dal Nodo 01
+
+Il 12 dicembre 2026 sono stati tolti dal codice dell'app questi riferimenti fissi al Nodo 01.
+
+- Il messaggio di Ilde all'Avamposto prende il nome della prima tappa da `tappe[0].nome`.
+- Le frasi di Ilde sulla Custode prendono il nome da `custode.nome`. Per le frasi brevi si usa il campo facoltativo `custode.nomeBreve` e in sua assenza la prima parola del nome.
+- L'Eco segreto è il campo facoltativo `ecoSegreto` del Nodo. Senza il campo vale Iridia, numero 13.
+- Nella schermata iniziale l'esempio di codice è `NEO-XX-XXXX`.
+- La frase inglese dell'Eco segreto non lascia più una "ed" in italiano.
+
+### Da ricordare per ogni nuovo Nodo
+
+1. Creare `js/nodoNN.js` partendo da `js/nodo01.js` senza modificare quest'ultimo. Il campo `codici` contiene il codice della cache e il campo `sale` ha la forma `neoria|NN|`.
+2. Aggiungere l'Eco segreto in `js/echi.js` con `rarita: 'Speciale'` e senza campo `nodi`. Indicare poi il suo numero in `ecoSegreto`. Un Eco con quella rarità conta come segreto nell'Archivio.
+3. Aggiungere gli Echi locali con il primo numero libero e lanciare `python3 strumenti/verifica-archivio.py`.
+4. Caricare il file del Nodo in `index.html`. Aggiungerlo anche all'elenco `FILE` di `sw.js` e aumentare il numero di `VERSIONE`, oggi `neoria-9`. Il file offline cerca sempre prima in rete, quindi chi ha il segnale riceve il Nodo nuovo da solo.
+5. Creare `js/lingue/en-nodoNN.js` e caricarlo come gli altri. Il file deve contenere anche il nome della prima tappa scritto con l'articolo minuscolo, per esempio `"la Cascata": "the Waterfall"`. Senza quella riga il messaggio inglese di Ilde lascia il nome in italiano.
+6. Lanciare `node strumenti/verifica-traduzioni.js` e `python3 strumenti/verifica-archivio.py`.
+7. Non modificare `js/nodo01.js`, `js/lingue/en-nodo01.js` né i numeri degli Echi esistenti. Il Nodo 01 è online e qualcuno può starlo giocando.
+
+### Come si prova che il Nodo 01 non cambia
+
+Prima di unire a `main` qualunque modifica al codice dell'app si fa questa prova.
+
+1. Si lavora su un ramo separato. Il sito pubblico legge solo `main` e la cartella radice, come confermato nelle impostazioni di GitHub Pages.
+2. Si confrontano la versione di `main` e quella del ramo in un browser di prova. Si usano gli stessi salvataggi del Nodo 01 e si confrontano i testi di Avamposto, Santuario, prestito di Ilde e Parola di Risonanza, in italiano e in inglese. Le schermate devono risultare identiche salvo le modifiche volute.
+3. Si confrontano le traduzioni inglesi del vecchio e del nuovo dizionario sulle stesse frasi.
+4. Si prova il ramo sul telefono con un salvataggio vero del Nodo 01 prima dell'unione.
+5. Il punto di ritorno in caso di problemi è sempre il commit precedente di `main`. Prima delle modifiche del 12 dicembre 2026 era `4e2d7a0`.
 
 ## Come nasce un nuovo Nodo
 
