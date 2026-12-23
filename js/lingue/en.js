@@ -500,5 +500,7 @@ NEORIA.LINGUE.en = Object.assign(NEORIA.LINGUE.en || {}, {
   "★ {}": "★ {}",
   "{} / {} PV": "{} / {2} HP",
   "{}: «{}»": "{}: «{2}»",
-  "Si incontra esplorando le tappe.": "You meet it by exploring the stages."
+  "Si incontra esplorando le tappe.": "You meet it by exploring the stages.",
+  "Aggiorna app": "Update app",
+  "Aggiornamento in corso...": "Updating..."
 });

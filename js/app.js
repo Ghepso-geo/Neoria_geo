@@ -169,12 +169,29 @@
         [1, 2, 3].map(function (id) { return '<img src="' + N.sprite(id) + '" alt="' + N.eco(id).nome + '" width="80" height="80">'; }).join('') +
       '</div>' +
       '<p class="tenue centro" style="font-size:18px">Nessun GPS · Nessuna registrazione · Gratis</p>' +
-      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + bottoneLingua() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
+      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + bottoneLingua() + bottoneAggiorna() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
   }
 
   // Il pulsante mostra il nome dell'altra lingua, scritto nella lingua stessa.
   function bottoneLingua() {
     return '<button class="link" data-azione="lingua" lang="' + (N.lingua === 'it' ? 'en' : 'it') + '">' + (N.lingua === 'it' ? 'English' : 'Italiano') + '</button>';
+  }
+
+  // Scarica l'ultima versione dell'app. Il salvataggio della partita non si tocca.
+  function bottoneAggiorna() {
+    return '<button class="link" data-azione="aggiorna">Aggiorna app</button>';
+  }
+
+  function aggiornaApp(btn) {
+    if (btn) { btn.textContent = 'Aggiornamento in corso...'; btn.disabled = true; }
+    var fine = function () { location.reload(); };
+    var cancellaCache = function () {
+      return window.caches && caches.keys ? caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }) : Promise.resolve();
+    };
+    var togli = navigator.serviceWorker && navigator.serviceWorker.getRegistrations
+      ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); })
+      : Promise.resolve();
+    togli.then(cancellaCache).then(fine, fine);
   }
 
   function bottoneAudio() {
@@ -409,7 +426,7 @@
         '<button data-azione="vai" data-dove="diario">Diario</button>' +
         '<button data-azione="vai" data-dove="profilo">Profilo</button>' +
       '</div>' +
-      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + bottoneLingua() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
+      '<div class="riga" style="justify-content:space-between">' + bottoneAudio() + bottoneLingua() + bottoneAggiorna() + '<button class="link" data-azione="vai" data-dove="crediti">Crediti</button></div>';
   }
 
   // ---------- Tappa ----------
@@ -1903,6 +1920,7 @@
       case 'duello': avviaDuello(); break;
       case 'parola': provaParola(); break;
       case 'scanner': apriScanner(d.input); break;
+      case 'aggiorna': aggiornaApp(b); break;
       case 'lingua': N.impostaLingua(N.lingua === 'it' ? 'en' : 'it'); break;
       case 'audio': N.cambiaAudio(); b.textContent = N.audioAttivo() ? 'Audio acceso' : 'Audio spento'; break;
     }
